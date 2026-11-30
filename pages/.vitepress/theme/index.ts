@@ -28,6 +28,7 @@ import {
   SaEmptyValue,
   SaErrorSummary,
   SaField,
+  SaFieldRequirements,
   SaInput,
   SaLink,
   SaListbox,
@@ -96,6 +97,7 @@ export default {
     app.component('SaEmptyValue', SaEmptyValue)
     app.component('SaErrorSummary', SaErrorSummary)
     app.component('SaField', SaField)
+    app.component('SaFieldRequirements', SaFieldRequirements)
     app.component('SaInput', SaInput)
     app.component('SaLink', SaLink)
     app.component('SaListbox', SaListbox)

@@ -30,6 +30,10 @@ export const SA_MESSAGES_EN = {
     field: {
       optional: '(optional)'
     },
+    fieldRequirements: {
+      met: '{rule}, met.',
+      notMet: '{rule}, not met.'
+    },
     listbox: {
       noMatch: 'Nothing matches'
     },

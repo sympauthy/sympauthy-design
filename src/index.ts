@@ -27,6 +27,11 @@ export {
   type SaErrorSummaryProps
 } from './components/SaErrorSummary.vue'
 export { default as SaField } from './components/SaField.vue'
+export {
+  default as SaFieldRequirements,
+  type SaFieldRequirement,
+  type SaFieldRequirementsProps
+} from './components/SaFieldRequirements.vue'
 export { default as SaInput } from './components/SaInput.vue'
 export { default as SaLink, type SaLinkProps } from './components/SaLink.vue'
 export { default as SaListbox, type SaListboxOption } from './components/SaListbox.vue'
