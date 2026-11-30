@@ -17,7 +17,7 @@ Components are grouped by where they are drawn. **Common** components ship in `@
 - [Disclosure](./disclosure) — a section a person opens on purpose.
 - [EmptyValue](./empty-value) — the dash where a record carries no value.
 - [ErrorSummary](./error-summary) — every invalid field of a long form, taking focus when a submit fails.
-- [Field](./field) — a labelled input, password, select or text area.
+- [Field](./field) — a labelled input, password, select or text area, with the rules its value is held to.
 - [Link](./link) — a link inside a sentence, or `SaLink` standing on its own.
 - [Listbox](./listbox) — a choice among options whose number the build does not know.
 - [LoadingState](./loading-state) — a spinner and a line saying what is being waited for.

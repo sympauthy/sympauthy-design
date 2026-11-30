@@ -1,11 +1,11 @@
 # Field
 
-<p class="caps-note">Common · shipped in <code>@sympauthy/design</code> as <code>SaField</code> around <code>SaInput</code>, <code>SaPasswordInput</code>, <code>SaSelect</code> or <code>SaTextarea</code></p>
+<p class="caps-note">Common · shipped in <code>@sympauthy/design</code> as <code>SaField</code> around <code>SaInput</code>, <code>SaPasswordInput</code>, <code>SaSelect</code> or <code>SaTextarea</code>, with <code>SaFieldRequirements</code> under it</p>
 
-A labelled input, the same in both apps: `SaField` around `SaInput`, `SaPasswordInput`, `SaSelect` or `SaTextarea`.
+A labelled input, the same in both apps: `SaField` around `SaInput`, `SaPasswordInput`, `SaSelect` or `SaTextarea`, and the rules its value is held to under it in `SaFieldRequirements`.
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { SearchIcon } from '../.vitepress/theme/demo-icons'
 const name = ref('Billing dashboard')
 const uri = ref('https://billing.example.com/callback')
@@ -19,6 +19,18 @@ const clientId = ref('c3f1e0a2-7b4d-4e8a-9f21')
 const theme = ref('auto')
 const notes = ref('')
 const claims = ref('{"email": true}')
+const rulesPassword = ref('')
+const rules = computed(() => [
+  { label: 'At least 12 characters', met: rulesPassword.value.length >= 12 },
+  { label: 'At least one number', met: /\d/.test(rulesPassword.value) },
+  { label: 'Not your email address', met: rulesPassword.value !== '' && rulesPassword.value !== email.value }
+])
+const shortPassword = ref('hunter22')
+const shortRules = computed(() => [
+  { label: 'At least 12 characters', met: shortPassword.value.length >= 12 },
+  { label: 'At least one number', met: /\d/.test(shortPassword.value) },
+  { label: 'Not your email address', met: shortPassword.value !== '' && shortPassword.value !== email.value }
+])
 </script>
 
 ## Demo
@@ -40,6 +52,13 @@ const claims = ref('{"email": true}')
   <SaField label="Claims" for="demo-claims" hint="A JSON document."><SaTextarea id="demo-claims" v-model="claims" :rows="4" mono /></SaField>
 </div></div>
 
+A new password with the rules the server holds it to, each ticked as it is met, and the same rules under an error.
+
+<div class="demo demo-surface"><div class="stack">
+  <SaField label="Password" for="demo-rules-pass"><SaPasswordInput id="demo-rules-pass" v-model="rulesPassword" autocomplete="new-password" /><template #requirements><SaFieldRequirements :requirements="rules" /></template></SaField>
+  <SaField label="Password" for="demo-rules-bad" error="Use at least 12 characters."><SaPasswordInput id="demo-rules-bad" v-model="shortPassword" autocomplete="new-password" invalid /><template #requirements><SaFieldRequirements :requirements="shortRules" /></template></SaField>
+</div></div>
+
 Submitting this form hides the password again, as a form of the flow does.
 
 <div class="demo demo-surface"><form class="stack" @submit.prevent>
@@ -56,6 +75,7 @@ Submitting this form hides the password again, as a form of the flow does.
 - **`autocomplete`**: set it on every field of the flow (`email`, `current-password`, `new-password`, `one-time-code`).
 - **`optional`**: a field a person may leave empty, marked "(optional)". A form marks the fewer kind, so a required field is never starred.
 - **`SaPasswordInput`**: every password, new or current. A person who can check what they typed is not asked to type it twice, so a form never asks to confirm a password.
+- **`SaFieldRequirements`**: the rules a value is held to, as a new password's, listed under the field in its `#requirements` slot so that the first submit succeeds. Every rule is listed from the start, the met ones ticked.
 - **`#trailing`**: one mark on `SaInput`'s trailing edge, the size of an icon, such as `SaPasswordInput`'s toggle.
 - **`SaSelect`**: a choice among a list the build knows the length of. A list the deployment sizes is a [Listbox](/components/listbox).
 - **`SaTextarea`**: several lines of text, opening at the height `rows` gives it.
@@ -74,6 +94,7 @@ Submitting this form hides the password again, as a form of the flow does.
 - **Password toggle**: an eye in `ink-500`, `ink-700` on hover, slashed while the password is shown. It is pressed over a `control-height` square that is not drawn (see [Control height](/foundations/control-height)).
 - **Chevron**: a select draws a 16px chevron in `ink-500` in place of the browser's arrow, on the trailing edge.
 - **Line under it**: one line of help in `ink-500`, or of error in `danger`, both 14px. An error line draws a 16px exclamation mark before its message, `space-1` from it, so that a person scanning a long form tells its errors from its hints at a glance.
+- **Requirements**: under the line, `space-1.5` from it, one line per rule in the order the app gives them, 14px, `space-1` apart. A met rule draws a 16px check in a circle in `tag-green` and its text in `ink-700`; a rule not met, a dot in `ink-400` centred in the same 16px and its text in `ink-500`. Neither is drawn in `danger`: a rule not met yet is not an error.
 - **Gap**: `space-1.5`. The field owns the label and the gap, and the control owns its box.
 
 ## Behavior
@@ -81,12 +102,14 @@ Submitting this form hides the password again, as a form of the flow does.
 - **Focus**: the one focus ring through `.sa-control-focus` (see [Focus, states and motion](/foundations/focus)).
 - **Invalid** (`invalid`): a `danger` border. `SaField`'s `error` replaces the hint while set; pass both.
 - **Disabled** (`disabled`): an `ink-50` fill, `ink-500` text and a `not-allowed` cursor. A password's toggle is disabled with its input, in `ink-400`.
+- **Requirements**: a rule is ticked as the value meets it, which the app works out as the person types, and loses its tick when it no longer does. The list stays while an error shows, so a person told what went wrong still sees which rule is not met.
 - **Shown password**: pressing the toggle shows what was typed, and pressing it again hides it. It never changes `autocomplete`. When the form holding it is submitted the password is hidden again, with nothing for the app to do; outside a `<form>` it stays as the person left it.
 
 ## Content
 
 - **An error says what went wrong and what to do next** (see [Content](/foundations/content)).
 - **A hint says what the label cannot**: a format or a consequence.
+- **A requirement says what the value must hold**, as "At least 12 characters" or "Not your email address", never what went wrong: it is drawn before anything is typed. The app words each one, in the person's language.
 - **"(optional)" and "Show password" are the package's**, the same on every form. The toggle's name says what it does when it is not pressed, and never changes.
 
 ## Accessibility
@@ -94,6 +117,9 @@ Submitting this form hides the password again, as a form of the flow does.
 - **The label names the control** (WCAG 1.3.1). Pass the control's `id` as `SaField`'s `for`, which also lets a click on the label focus it.
 - **`invalid` sets `aria-invalid`** (WCAG 3.3.1).
 - **The line under a control is linked to it with `aria-describedby`** (WCAG 1.3.1). `SaField` gives the line an `id` and the control reads it, so a screen reader reads an error or a hint with the field. A caller's own `aria-describedby` replaces it on `SaInput` and `SaSelect`.
+- **The requirements are linked after the line** (WCAG 1.3.1). `SaFieldRequirements` gives `SaField` its `id`, which describes the control after the error or the hint, so a screen reader reads the label, the line, then each rule and whether it is met, as "At least 12 characters, met.". Linking the list leaves the line linked.
+- **A tick is not announced as it changes**: the list carries no live region, so nothing talks over the person typing. Its state is read again when the control next takes the focus.
+- **A met rule differs from one not met by its mark**, a check against a dot, and not by its color alone (WCAG 1.4.1). The marks draw no words; the sentence a screen reader reads says whether the rule is met.
 - **The optional mark is inside the `<label>`**, so a screen reader reads it with the label: "Middle name (optional)" (WCAG 3.3.2).
 - **The error line's icon draws no words**: the message says what went wrong, and the icon is what sets it apart from a hint by more than its color (WCAG 1.4.1).
 - **The password's toggle has one name, "Show password", and `aria-pressed` says whether the password is shown**, so a screen reader hears "Show password, pressed" rather than a name changing under it (WCAG 4.1.2). Browsers drawing a reveal button of their own in a password field have it hidden, so the field holds one toggle.
@@ -102,19 +128,20 @@ Submitting this form hides the password again, as a form of the flow does.
 
 ## API
 
-The consumer provides the label text, the value binding, the control's `id`, and the error message from validation. The field and the password's toggle draw their other words from the package's, in the app's language (see [Using in the apps](/using-in-apps#the-package-s-words)).
+The consumer provides the label text, the value binding, the control's `id`, the error message from validation, and the requirements with whether each is met. The field, the password's toggle and the requirements draw their other words from the package's, in the app's language (see [Using in the apps](/using-in-apps#the-package-s-words)).
 
 ### SaField
 
-| Name       | Type      | Default | Description                                              |
-| ---------- | --------- | ------- | -------------------------------------------------------- |
-| `label`    | `string`  |         | Required. What is being filled in.                       |
-| `for`      | `string`  |         | The `id` of the control.                                 |
-| `hint`     | `string`  |         | A line under the control, for what the label cannot say. |
-| `error`    | `string`  |         | Replaces the hint while set, in `danger`.                |
-| `optional` | `boolean` | `false` | Marks the field optional, after the label.               |
-| `#default` | slot      |         | The control.                                             |
-| `#help`    | slot      |         | Drawn beside the label, for a help tooltip.              |
+| Name            | Type      | Default | Description                                              |
+| --------------- | --------- | ------- | -------------------------------------------------------- |
+| `label`         | `string`  |         | Required. What is being filled in.                       |
+| `for`           | `string`  |         | The `id` of the control.                                 |
+| `hint`          | `string`  |         | A line under the control, for what the label cannot say. |
+| `error`         | `string`  |         | Replaces the hint while set, in `danger`.                |
+| `optional`      | `boolean` | `false` | Marks the field optional, after the label.               |
+| `#default`      | slot      |         | The control.                                             |
+| `#help`         | slot      |         | Drawn beside the label, for a help tooltip.              |
+| `#requirements` | slot      |         | Under the line, for an `SaFieldRequirements`.            |
 
 ### SaInput
 
@@ -138,6 +165,14 @@ Everything else reaches the `<input>`, as on `SaInput`, `autocomplete` included.
 | `invalid`  | `boolean` | `false` | Draws the error border; pair it with `error`. |
 | `disabled` | `boolean` | `false` | Disables the input and its toggle.            |
 | `v-model`  | `string`  | `''`    | The password.                                 |
+
+### SaFieldRequirements
+
+`SaFieldRequirement` and `SaFieldRequirementsProps` are exported.
+
+| Name           | Type                                | Default | Description                                             |
+| -------------- | ----------------------------------- | ------- | ------------------------------------------------------- |
+| `requirements` | `{ label: string; met: boolean }[]` |         | Required. The rules, in order, and whether each is met. |
 
 ### SaSelect
 
