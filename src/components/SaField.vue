@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { computed, provide, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ExclamationCircleIcon } from '@heroicons/vue/20/solid'
 import { FIELD_DESCRIPTION, FIELD_REQUIREMENTS } from './fieldDescription'
 import { FIELD_LABEL } from './fieldLabel'
+import SaFieldError from './SaFieldError.vue'
 
 /**
  * One field of a form: the name of what is being filled in, the control filling it, and a line
@@ -74,11 +74,7 @@ provide(
       <slot name="help" />
     </label>
     <slot />
-    <!-- The icon sets an error apart from a hint at a glance, centred on the message's first line. -->
-    <p v-if="error" :id="descriptionId" class="flex gap-1 text-sm text-danger">
-      <ExclamationCircleIcon class="mt-0.5 size-4 shrink-0" />
-      <span>{{ error }}</span>
-    </p>
+    <SaFieldError v-if="error" :id="descriptionId" :message="error" />
     <p v-else-if="hint" :id="descriptionId" class="text-sm text-gray-500">{{ hint }}</p>
     <!-- Under the line, and still drawn while an error shows, so the rule not met stays in sight. -->
     <slot name="requirements" />
