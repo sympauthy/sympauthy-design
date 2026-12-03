@@ -27,6 +27,7 @@ export {
   type SaErrorSummaryProps
 } from './components/SaErrorSummary.vue'
 export { default as SaField } from './components/SaField.vue'
+export { default as SaFieldError } from './components/SaFieldError.vue'
 export {
   default as SaFieldRequirements,
   type SaFieldRequirement,

@@ -1,8 +1,8 @@
 # Field
 
-<p class="caps-note">Common · shipped in <code>@sympauthy/design</code> as <code>SaField</code> around <code>SaInput</code>, <code>SaPasswordInput</code>, <code>SaSelect</code> or <code>SaTextarea</code>, with <code>SaFieldRequirements</code> under it</p>
+<p class="caps-note">Common · shipped in <code>@sympauthy/design</code> as <code>SaField</code> around <code>SaInput</code>, <code>SaPasswordInput</code>, <code>SaSelect</code> or <code>SaTextarea</code>, with <code>SaFieldRequirements</code> under it, and <code>SaFieldError</code> for its error line</p>
 
-A labelled input, the same in both apps: `SaField` around `SaInput`, `SaPasswordInput`, `SaSelect` or `SaTextarea`, and the rules its value is held to under it in `SaFieldRequirements`.
+A labelled input, the same in both apps: `SaField` around `SaInput`, `SaPasswordInput`, `SaSelect` or `SaTextarea`, the rules its value is held to under it in `SaFieldRequirements`, and its error line in `SaFieldError`, which a control drawn without a field draws on its own.
 
 <script setup>
 import { computed, ref } from 'vue'
@@ -76,6 +76,10 @@ Submitting this form hides the password again, as a form of the flow does.
   <div class="row"><SaButton type="submit" label="Create account" /></div>
 </form></div>
 
+The error line on its own, as a control drawn without a field draws it under itself.
+
+<div class="demo demo-surface"><SaFieldError message="That code is not the one we sent. Check the latest email and try again." /></div>
+
 ## Usage
 
 - **One field in both apps.** The admin's forms and the flow's cards draw the same field, at the same size: a field is where density gives way to a thumb and a phone's keyboard.
@@ -87,6 +91,7 @@ Submitting this form hides the password again, as a form of the flow does.
 - **`optional`**: a field a person may leave empty, marked "(optional)". A form marks the fewer kind, so a required field is never starred.
 - **`SaPasswordInput`**: every password, new or current. A person who can check what they typed is not asked to type it twice, so a form never asks to confirm a password.
 - **`SaFieldRequirements`**: the rules a value is held to, as a new password's, listed under the field in its `#requirements` slot so that the first submit succeeds. Every rule is listed from the start, the met ones ticked.
+- **`SaFieldError`**: the error line of a control `SaField` cannot hold, as the flow's [CodeInput](/components/code-input), which draws no label of its own. Inside a field, pass `error` instead: `SaField` draws the line with it.
 - **`#trailing`**: one mark on `SaInput`'s trailing edge, the size of an icon, such as `SaPasswordInput`'s toggle.
 - **`SaSelect`**: a choice among a list the build knows the length of. A list the deployment sizes is a [Listbox](/components/listbox).
 - **`SaTextarea`**: several lines of text, opening at the height `rows` gives it.
@@ -106,7 +111,7 @@ Submitting this form hides the password again, as a form of the flow does.
 - **Locked**: an `ink-50` fill, as a disabled control has, with its text in `ink-900`, as an editable one's, and a 16px lock in `ink-500` on the trailing edge in place of any trailing mark or chevron. A textarea draws it beside its first line. The lock is darker than the leading icon's `ink-400`, which falls under 3:1 on `ink-50`.
 - **Read-only**: drawn as an editable control.
 - **Chevron**: a select draws a 16px chevron in `ink-500` in place of the browser's arrow, on the trailing edge.
-- **Line under it**: one line of help in `ink-500`, or of error in `danger`, both 14px. An error line draws a 16px exclamation mark before its message, `space-1` from it, so that a person scanning a long form tells its errors from its hints at a glance.
+- **Line under it**: one line of help in `ink-500`, or of error in `danger`, both 14px. An error line draws a 16px exclamation mark before its message, `space-1` from it, so that a person scanning a long form tells its errors from its hints at a glance. `SaFieldError` draws it, in a field or under a control drawn without one.
 - **Requirements**: under the line, `space-1.5` from it, one line per rule in the order the app gives them, 14px, `space-1` apart. A met rule draws a 16px check in a circle in `tag-green` and its text in `ink-700`; a rule not met, a dot in `ink-400` centred in the same 16px and its text in `ink-500`. Neither is drawn in `danger`: a rule not met yet is not an error.
 - **Gap**: `space-1.5`. The field owns the label and the gap, and the control owns its box.
 
@@ -134,6 +139,7 @@ Submitting this form hides the password again, as a form of the flow does.
 - **The label names the control** (WCAG 1.3.1). Pass the control's `id` as `SaField`'s `for`, which also lets a click on the label focus it.
 - **`invalid` sets `aria-invalid`** (WCAG 3.3.1).
 - **The line under a control is linked to it with `aria-describedby`** (WCAG 1.3.1). `SaField` gives the line an `id` and the control reads it, so a screen reader reads an error or a hint with the field. A caller's own `aria-describedby` replaces it on every control of this page, and on a [Combobox](/components/combobox) and a [RadioGroup](/components/radio-group). A [Listbox](/components/listbox) and a [TagsInput](/components/tags-input) keep the line linked, and take a caller's on their wrapper.
+- **A control drawn without a field links its error line itself** (WCAG 1.3.1). No field gives `SaFieldError` an `id`, so the caller gives it one and names it in the control's `aria-describedby`.
 - **The requirements are linked after the line** (WCAG 1.3.1). `SaFieldRequirements` gives `SaField` its `id`, which describes the control after the error or the hint, so a screen reader reads the label, the line, then each rule and whether it is met, as "At least 12 characters, met.". Linking the list leaves the line linked.
 - **A tick is not announced as it changes**: the list carries no live region, so nothing talks over the person typing. Its state is read again when the control next takes the focus.
 - **A met rule differs from one not met by its mark**, a check against a dot, and not by its color alone (WCAG 1.4.1). The marks draw no words; the sentence a screen reader reads says whether the rule is met.
@@ -160,6 +166,14 @@ The consumer provides the label text, the value binding, the control's `id`, the
 | `#default`      | slot      |         | The control.                                             |
 | `#help`         | slot      |         | Drawn beside the label, for a help tooltip.              |
 | `#requirements` | slot      |         | Under the line, for an `SaFieldRequirements`.            |
+
+### SaFieldError
+
+`id` and `class` reach its line, so that a caller links it to its control and spaces it.
+
+| Name      | Type     | Default | Description                                     |
+| --------- | -------- | ------- | ----------------------------------------------- |
+| `message` | `string` |         | Required. What went wrong, and what to do next. |
 
 ### SaInput
 
