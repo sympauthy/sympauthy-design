@@ -20,6 +20,9 @@ const invitedEmail = ref('grace@example.com')
 const theme = ref('auto')
 const notes = ref('')
 const claims = ref('{"email": true}')
+const domain = ref('billing.example.com')
+const callback = computed(() => `https://${domain.value}/callback`)
+const lockedClaims = ref('{\n  "email": true,\n  "email_verified": true,\n  "name": true,\n  "locale": true\n}')
 const rulesPassword = ref('')
 const rules = computed(() => [
   { label: 'At least 12 characters', met: rulesPassword.value.length >= 12 },
@@ -46,12 +49,16 @@ const shortRules = computed(() => [
   <SaField label="Password" for="demo-pass" error="The password must contain at least 12 characters."><SaPasswordInput id="demo-pass" v-model="password" autocomplete="new-password" invalid /></SaField>
   <SaField label="Password" for="demo-pass-off"><SaPasswordInput id="demo-pass-off" v-model="password" disabled /></SaField>
   <SaField label="Client ID" for="demo-id"><SaInput id="demo-id" v-model="clientId" mono disabled /></SaField>
-  <SaField label="Email" for="demo-invited" hint="Set by your invitation."><SaInput id="demo-invited" v-model="invitedEmail" type="email" autocomplete="email" readonly /></SaField>
+  <SaField label="Domain" for="demo-domain"><SaInput id="demo-domain" v-model="domain" mono /></SaField>
+  <SaField label="Callback URL" for="demo-callback" hint="Built from the domain above."><SaInput id="demo-callback" :model-value="callback" mono readonly /></SaField>
+  <SaField label="Email" for="demo-invited" hint="Set by your invitation."><SaInput id="demo-invited" v-model="invitedEmail" type="email" autocomplete="email" locked /></SaField>
   <SaField label="Theme" for="demo-theme" hint="Which theme a person sees first."><SaSelect id="demo-theme" v-model="theme"><option value="auto">Follow the device</option><option value="light">Light</option><option value="dark">Dark</option></SaSelect></SaField>
   <SaField label="Theme" for="demo-theme-bad" error="Choose a theme to continue."><SaSelect id="demo-theme-bad" v-model="theme" invalid><option value="auto">Follow the device</option></SaSelect></SaField>
+  <SaField label="Theme" for="demo-theme-locked" hint="Set by your organization."><SaSelect id="demo-theme-locked" v-model="theme" locked><option value="auto">Follow the device</option><option value="light">Light</option><option value="dark">Dark</option></SaSelect></SaField>
   <SaField label="Theme" for="demo-theme-off"><SaSelect id="demo-theme-off" v-model="theme" disabled><option value="auto">Follow the device</option></SaSelect></SaField>
   <SaField label="Notes" for="demo-notes"><SaTextarea id="demo-notes" v-model="notes" placeholder="What this client is for" /></SaField>
   <SaField label="Claims" for="demo-claims" hint="A JSON document."><SaTextarea id="demo-claims" v-model="claims" :rows="4" mono /></SaField>
+  <SaField label="Claims" for="demo-claims-locked" hint="Set by your organization."><SaTextarea id="demo-claims-locked" v-model="lockedClaims" :rows="3" mono locked /></SaField>
 </div></div>
 
 A new password with the rules the server holds it to, each ticked as it is met, and the same rules under an error.
@@ -75,7 +82,8 @@ Submitting this form hides the password again, as a form of the flow does.
 - **`mono`**: anything read character by character, such as a URI, a token or a JSON document.
 - **`icon`**: a field whose purpose the icon names.
 - **`autocomplete`**: set it on every field of the flow (`email`, `current-password`, `new-password`, `one-time-code`).
-- **`readonly`**: a value the person has to read and cannot change, such as the address their invitation was made for, kept in the form beside the fields they fill in. The field's `hint` says why it cannot change.
+- **`locked`**: a value the person has to read and cannot change, such as the address their invitation was made for, kept in the form beside the fields they fill in. The field's `hint` says why it cannot change. `SaInput`, `SaTextarea`, `SaSelect` and a [Combobox](/components/combobox) take it.
+- **`readonly`**, on `SaInput` and `SaTextarea`: the browser's own, for a value something else on the form sets and nothing typed may change. It draws as an editable field, since the value does change; one the person cannot change is `locked`.
 - **`optional`**: a field a person may leave empty, marked "(optional)". A form marks the fewer kind, so a required field is never starred.
 - **`SaPasswordInput`**: every password, new or current. A person who can check what they typed is not asked to type it twice, so a form never asks to confirm a password.
 - **`SaFieldRequirements`**: the rules a value is held to, as a new password's, listed under the field in its `#requirements` slot so that the first submit succeeds. Every rule is listed from the start, the met ones ticked.
@@ -95,7 +103,8 @@ Submitting this form hides the password again, as a form of the flow does.
 - **Icon**: 16px in `ink-400`, on the control's leading edge.
 - **Trailing mark**: 16px, `space-3` in from the control's trailing edge, which keeps the typed text clear of it.
 - **Password toggle**: an eye in `ink-500`, `ink-700` on hover, slashed while the password is shown. It is pressed over a `control-height` square that is not drawn (see [Control height](/foundations/control-height)).
-- **Read-only**: an `ink-50` fill, as a disabled control has, with its text in `ink-900`, as an editable one's, and a 16px lock in `ink-500` on the trailing edge in place of any trailing mark. The lock is darker than the leading icon's `ink-400`, which falls under 3:1 on `ink-50`.
+- **Locked**: an `ink-50` fill, as a disabled control has, with its text in `ink-900`, as an editable one's, and a 16px lock in `ink-500` on the trailing edge in place of any trailing mark or chevron. A textarea draws it beside its first line. The lock is darker than the leading icon's `ink-400`, which falls under 3:1 on `ink-50`.
+- **Read-only**: drawn as an editable control.
 - **Chevron**: a select draws a 16px chevron in `ink-500` in place of the browser's arrow, on the trailing edge.
 - **Line under it**: one line of help in `ink-500`, or of error in `danger`, both 14px. An error line draws a 16px exclamation mark before its message, `space-1` from it, so that a person scanning a long form tells its errors from its hints at a glance.
 - **Requirements**: under the line, `space-1.5` from it, one line per rule in the order the app gives them, 14px, `space-1` apart. A met rule draws a 16px check in a circle in `tag-green` and its text in `ink-700`; a rule not met, a dot in `ink-400` centred in the same 16px and its text in `ink-500`. Neither is drawn in `danger`: a rule not met yet is not an error.
@@ -106,7 +115,10 @@ Submitting this form hides the password again, as a form of the flow does.
 - **Focus**: the one focus ring through `.sa-control-focus` (see [Focus, states and motion](/foundations/focus)).
 - **Invalid** (`invalid`): a `danger` border. `SaField`'s `error` replaces the hint while set; pass both.
 - **Disabled** (`disabled`): an `ink-50` fill, `ink-500` text and a `not-allowed` cursor. A password's toggle is disabled with its input, in `ink-400`.
-- **Read-only** (`readonly`, on `SaInput`): the browser's own `readonly`. Tab reaches the field and it draws the focus ring; its value can be selected and copied, and typing, pasting or dropping text changes nothing. It is sent with its form, as an editable field's value is. The cursor is the text cursor, since nothing about the field is refused. `invalid` still draws on it, so an error the server answers stands under it as under any other.
+- **Locked** (`locked`): nothing a person does changes the value. Tab reaches the field and it draws the focus ring, and its value is sent with its form, as an editable field's is. `invalid` still draws on it, so an error the server answers stands under it as under any other.
+- **Locked text**: `SaInput` and `SaTextarea` turn on `readonly`, so the value can be selected and copied while typing, pasting or dropping text changes nothing. The cursor is the text cursor, since selecting is not refused.
+- **Locked select**: a `<select>` has no `readonly` of its own, so a locked one is drawn as a locked `SaInput` holding the chosen option's words, and behaves as one. The select stays, hidden, so that its value is still sent with its form.
+- **Read-only** (`readonly`, on `SaInput` and `SaTextarea`): the browser's own `readonly` and nothing more, so typing changes nothing while the field draws, takes the focus and is sent as an editable one.
 - **Requirements**: a rule is ticked as the value meets it, which the app works out as the person types, and loses its tick when it no longer does. The list stays while an error shows, so a person told what went wrong still sees which rule is not met.
 - **Shown password**: pressing the toggle shows what was typed, and pressing it again hides it. It never changes `autocomplete`. When the form holding it is submitted the password is hidden again, with nothing for the app to do; outside a `<form>` it stays as the person left it.
 
@@ -121,11 +133,11 @@ Submitting this form hides the password again, as a form of the flow does.
 
 - **The label names the control** (WCAG 1.3.1). Pass the control's `id` as `SaField`'s `for`, which also lets a click on the label focus it.
 - **`invalid` sets `aria-invalid`** (WCAG 3.3.1).
-- **The line under a control is linked to it with `aria-describedby`** (WCAG 1.3.1). `SaField` gives the line an `id` and the control reads it, so a screen reader reads an error or a hint with the field. A caller's own `aria-describedby` replaces it on `SaInput` and `SaSelect`.
+- **The line under a control is linked to it with `aria-describedby`** (WCAG 1.3.1). `SaField` gives the line an `id` and the control reads it, so a screen reader reads an error or a hint with the field. A caller's own `aria-describedby` replaces it on every control of this page, and on a [Combobox](/components/combobox) and a [RadioGroup](/components/radio-group). A [Listbox](/components/listbox) and a [TagsInput](/components/tags-input) keep the line linked, and take a caller's on their wrapper.
 - **The requirements are linked after the line** (WCAG 1.3.1). `SaFieldRequirements` gives `SaField` its `id`, which describes the control after the error or the hint, so a screen reader reads the label, the line, then each rule and whether it is met, as "At least 12 characters, met.". Linking the list leaves the line linked.
 - **A tick is not announced as it changes**: the list carries no live region, so nothing talks over the person typing. Its state is read again when the control next takes the focus.
 - **A met rule differs from one not met by its mark**, a check against a dot, and not by its color alone (WCAG 1.4.1). The marks draw no words; the sentence a screen reader reads says whether the rule is met.
-- **A read-only control stays in the tab order and announces itself as read-only**, with its label, its value and the line under it, which says why it cannot change (WCAG 4.1.2). It differs from an editable one by its lock and not by its fill alone (WCAG 1.4.1); the lock draws no words.
+- **A locked control stays in the tab order and announces that it cannot change**, with its label, its value and the line under it, which says why (WCAG 4.1.2): as read-only, a select through the input drawn in its place. It differs from an editable one by its lock and not by its fill alone (WCAG 1.4.1); the lock draws no words.
 - **The optional mark is inside the `<label>`**, so a screen reader reads it with the label: "Middle name (optional)" (WCAG 3.3.2).
 - **The error line's icon draws no words**: the message says what went wrong, and the icon is what sets it apart from a hint by more than its color (WCAG 1.4.1).
 - **The password's toggle has one name, "Show password", and `aria-pressed` says whether the password is shown**, so a screen reader hears "Show password, pressed" rather than a name changing under it (WCAG 4.1.2). Browsers drawing a reveal button of their own in a password field have it hidden, so the field holds one toggle.
@@ -153,15 +165,16 @@ The consumer provides the label text, the value binding, the control's `id`, the
 
 Everything else reaches the `<input>`, such as `id`, `placeholder`, `autocomplete` or `disabled`, except `class` and `style`, which reach its wrapper so that a caller can size it.
 
-| Name        | Type        | Default  | Description                                                                     |
-| ----------- | ----------- | -------- | ------------------------------------------------------------------------------- |
-| `type`      | `string`    | `'text'` | The input's type.                                                               |
-| `icon`      | `Component` |          | Drawn inside the field, on its leading edge.                                    |
-| `mono`      | `boolean`   | `false`  | For a value read character by character.                                        |
-| `invalid`   | `boolean`   | `false`  | Draws the error border; pair it with `error`.                                   |
-| `readonly`  | `boolean`   | `false`  | A value read and not changed, marked with a lock.                               |
-| `v-model`   | `string`    | `''`     | The value.                                                                      |
-| `#trailing` | slot        |          | One mark the size of an icon, on the trailing edge. Not drawn while `readonly`. |
+| Name        | Type        | Default  | Description                                                                   |
+| ----------- | ----------- | -------- | ----------------------------------------------------------------------------- |
+| `type`      | `string`    | `'text'` | The input's type.                                                             |
+| `icon`      | `Component` |          | Drawn inside the field, on its leading edge.                                  |
+| `mono`      | `boolean`   | `false`  | For a value read character by character.                                      |
+| `invalid`   | `boolean`   | `false`  | Draws the error border; pair it with `error`.                                 |
+| `readonly`  | `boolean`   | `false`  | The browser's own, drawn as an editable field.                                |
+| `locked`    | `boolean`   | `false`  | A value read and not changed, marked with a lock. Turns on `readonly`.        |
+| `v-model`   | `string`    | `''`     | The value.                                                                    |
+| `#trailing` | slot        |          | One mark the size of an icon, on the trailing edge. Not drawn while `locked`. |
 
 ### SaPasswordInput
 
@@ -183,24 +196,27 @@ Everything else reaches the `<input>`, as on `SaInput`, `autocomplete` included.
 
 ### SaSelect
 
-Everything else reaches the `<select>`, except `class` and `style`, which reach its wrapper so that a caller can size it.
+Everything else reaches the `<select>`, except `class` and `style`, which reach its wrapper so that a caller can size it. While it is locked, `id` and every `aria-` attribute reach the input drawn in its place.
 
-| Name       | Type      | Default | Description                                   |
-| ---------- | --------- | ------- | --------------------------------------------- |
-| `invalid`  | `boolean` | `false` | Draws the error border; pair it with `error`. |
-| `v-model`  | `string`  | `''`    | The value.                                    |
-| `#default` | slot      |         | The `option` elements.                        |
+| Name       | Type      | Default | Description                                       |
+| ---------- | --------- | ------- | ------------------------------------------------- |
+| `invalid`  | `boolean` | `false` | Draws the error border; pair it with `error`.     |
+| `locked`   | `boolean` | `false` | A value read and not changed, marked with a lock. |
+| `v-model`  | `string`  | `''`    | The value.                                        |
+| `#default` | slot      |         | The `option` elements.                            |
 
 ### SaTextarea
 
-Everything else reaches the `<textarea>`.
+Everything else reaches the `<textarea>`, except `class` and `style`, which reach its wrapper so that a caller can size it.
 
-| Name      | Type      | Default | Description                                   |
-| --------- | --------- | ------- | --------------------------------------------- |
-| `rows`    | `number`  | `2`     | The height it opens at.                       |
-| `mono`    | `boolean` | `false` | For a value read character by character.      |
-| `invalid` | `boolean` | `false` | Draws the error border; pair it with `error`. |
-| `v-model` | `string`  | `''`    | The value.                                    |
+| Name       | Type      | Default | Description                                                            |
+| ---------- | --------- | ------- | ---------------------------------------------------------------------- |
+| `rows`     | `number`  | `2`     | The height it opens at.                                                |
+| `mono`     | `boolean` | `false` | For a value read character by character.                               |
+| `invalid`  | `boolean` | `false` | Draws the error border; pair it with `error`.                          |
+| `readonly` | `boolean` | `false` | The browser's own, drawn as an editable field.                         |
+| `locked`   | `boolean` | `false` | A value read and not changed, marked with a lock. Turns on `readonly`. |
+| `v-model`  | `string`  | `''`    | The value.                                                             |
 
 ## Related
 

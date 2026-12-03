@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronUpDownIcon, XMarkIcon } from '@heroicons/vue/20/solid'
+import { ChevronUpDownIcon, LockClosedIcon, XMarkIcon } from '@heroicons/vue/20/solid'
 import {
   DialogClose,
   DialogContent,
@@ -46,13 +46,19 @@ export interface SaComboboxProps {
   /** Draws the error border; pair it with SaField's `error`. */
   invalid?: boolean
   disabled?: boolean
+  /**
+   * A value the person reads and cannot change, marked with a lock in place of the chevron. Unlike
+   * `disabled`, the field keeps the focus and is read by a screen reader; it does not open.
+   */
+  locked?: boolean
 }
 
 const props = withDefaults(defineProps<SaComboboxProps>(), {
   suggestedValue: undefined,
   suggestedLabel: undefined,
   invalid: false,
-  disabled: false
+  disabled: false,
+  locked: false
 })
 
 const model = defineModel<string>({ default: '' })
@@ -159,6 +165,9 @@ function show() {
 }
 
 function onPopoverOpen(opened: boolean) {
+  if (opened && props.locked) {
+    return
+  }
   if (opened) {
     show()
   } else {
@@ -173,9 +182,22 @@ function onSheetOpen(opened: boolean) {
 }
 
 function onSelect(values: string[]) {
-  model.value = values[0] ?? ''
+  if (!props.locked) {
+    model.value = values[0] ?? ''
+  }
   open.value = false
 }
+
+// A field the page locks while its list is open closes it: the list would offer a choice the field
+// no longer takes.
+watch(
+  () => props.locked,
+  (locked) => {
+    if (locked) {
+      open.value = false
+    }
+  }
+)
 
 // The overlay would focus the first thing it holds; the list knows where its focus belongs.
 function onOpenAutoFocus(event: Event) {
@@ -200,9 +222,13 @@ function onSheetCloseAutoFocus(event: Event) {
         :aria-describedby="description"
         v-bind="$attrs"
         :disabled="disabled"
+        :aria-disabled="locked || undefined"
         :aria-invalid="invalid || undefined"
-        class="sa-control sa-control-focus sa-control-field flex w-full items-center gap-2 text-left enabled:cursor-pointer"
-        :class="invalid ? 'border-danger' : ''"
+        class="sa-control sa-control-focus sa-control-field flex w-full items-center gap-2 text-left"
+        :class="[
+          invalid ? 'border-danger' : '',
+          locked ? 'bg-gray-50 enabled:cursor-default' : 'enabled:cursor-pointer'
+        ]"
       >
         <span :id="valueId" class="flex min-w-0 flex-1 items-center gap-2">
           <template v-if="chosen">
@@ -215,7 +241,8 @@ function onSheetCloseAutoFocus(event: Event) {
           </template>
           <span v-else class="truncate text-gray-500">{{ placeholder }}</span>
         </span>
-        <ChevronUpDownIcon class="size-4 shrink-0 text-gray-500" />
+        <LockClosedIcon v-if="locked" class="size-4 shrink-0 text-gray-500" />
+        <ChevronUpDownIcon v-else class="size-4 shrink-0 text-gray-500" />
       </button>
     </PopoverTrigger>
 
