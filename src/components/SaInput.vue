@@ -8,7 +8,7 @@ import { useFieldDescription } from './fieldDescription'
  * text, below which iOS zooms the page on focus. Its `#trailing` slot holds one mark the size of an
  * icon on the edge [icon] does not take, and what is typed keeps room for it.
  *
- * A read-only input draws a lock on that edge in place of the slot: its fill alone would not tell it
+ * A locked input draws a lock on that edge in place of the slot: its fill alone would not tell it
  * from an editable one.
  */
 const props = withDefaults(
@@ -21,17 +21,24 @@ const props = withDefaults(
     /** Draws the error border; pair it with SaField's `error`. */
     invalid?: boolean
     /**
-     * A value the person reads and cannot change. Unlike `disabled`, it keeps the focus, is read by a
-     * screen reader and is sent with its form; SaField's `hint` says why it cannot change.
+     * The browser's own: nothing typed changes the value, and the field is drawn as an editable one,
+     * since something else on the page sets it.
      */
     readonly?: boolean
+    /**
+     * A value the person reads and cannot change, marked with a lock. It is `readonly` too: unlike
+     * `disabled`, it keeps the focus, is read by a screen reader and is sent with its form; SaField's
+     * `hint` says why it cannot change.
+     */
+    locked?: boolean
   }>(),
   {
     type: 'text',
     icon: undefined,
     mono: false,
     invalid: false,
-    readonly: false
+    readonly: false,
+    locked: false
   }
 )
 
@@ -54,7 +61,7 @@ const fieldAttrs = computed(() => {
 const classes = computed(() => [
   'sa-control sa-control-focus sa-control-field block w-full',
   props.invalid ? 'border-danger' : '',
-  props.readonly ? 'bg-gray-50' : '',
+  props.locked ? 'bg-gray-50' : '',
   props.icon ? 'pl-9' : '',
   props.mono ? 'font-mono' : ''
 ])
@@ -72,11 +79,11 @@ const classes = computed(() => [
       v-bind="fieldAttrs"
       v-model="model"
       :type="props.type"
-      :readonly="props.readonly"
+      :readonly="props.readonly || props.locked"
       :aria-invalid="props.invalid || undefined"
-      :class="[classes, props.readonly || $slots.trailing ? 'pr-9' : '']"
+      :class="[classes, props.locked || $slots.trailing ? 'pr-9' : '']"
     />
-    <div v-if="props.readonly" class="absolute inset-y-0 right-3 flex items-center">
+    <div v-if="props.locked" class="absolute inset-y-0 right-3 flex items-center">
       <LockClosedIcon class="size-4 text-gray-500" />
     </div>
     <div v-else-if="$slots.trailing" class="absolute inset-y-0 right-3 flex items-center">

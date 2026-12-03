@@ -104,6 +104,13 @@ in an app's first load.
 **A message is plain `vue-i18n` syntax, compiled by the app's `vue-i18n` the first time it is
 drawn.** An app then writes no path into the package for its words, as for its classes.
 
+## What a control holding a value draws
+
+**A control holding a value takes `locked`, for a value the person reads and cannot change.** It
+draws the `ink-50` fill and a lock in place of its trailing mark, keeps the focus, and changes on
+nothing a person does; `readonly` stays the browser's own and draws as an editable control. Which
+controls take it, and how each holds its value, is [the Field page](../../pages/components/field.md).
+
 ## What a thing is named
 
 **Everything the package names starts with `Sa`.** A component is `SaButton`, a type `SaMenuItem`, a
@@ -134,6 +141,9 @@ follows the source, which is the authority.
 
 **What _built like the admin_ means, past tables, records and a sidebar.** No such third app exists
 yet, so it is a judgement made per component, and the first one corrects it.
+
+**A locked password, list of tags or radio group.** No form locks one yet, so none takes `locked`;
+the first that does takes it by the rule above.
 
 **`sideEffects` in `package.json`.** An app's bundler drops a component nothing imports without it,
 and declaring it would mean listing the stylesheets an app imports for their effect.
