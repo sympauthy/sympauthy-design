@@ -1,11 +1,15 @@
 <script lang="ts" setup>
 import { computed, useAttrs, type Component } from 'vue'
+import { LockClosedIcon } from '@heroicons/vue/20/solid'
 import { useFieldDescription } from './fieldDescription'
 
 /**
  * A single line of text, drawn the same in both apps: the box every control shares, with 16px
  * text, below which iOS zooms the page on focus. Its `#trailing` slot holds one mark the size of an
  * icon on the edge [icon] does not take, and what is typed keeps room for it.
+ *
+ * A read-only input draws a lock on that edge in place of the slot: its fill alone would not tell it
+ * from an editable one.
  */
 const props = withDefaults(
   defineProps<{
@@ -16,12 +20,18 @@ const props = withDefaults(
     mono?: boolean
     /** Draws the error border; pair it with SaField's `error`. */
     invalid?: boolean
+    /**
+     * A value the person reads and cannot change. Unlike `disabled`, it keeps the focus, is read by a
+     * screen reader and is sent with its form; SaField's `hint` says why it cannot change.
+     */
+    readonly?: boolean
   }>(),
   {
     type: 'text',
     icon: undefined,
     mono: false,
-    invalid: false
+    invalid: false,
+    readonly: false
   }
 )
 
@@ -44,6 +54,7 @@ const fieldAttrs = computed(() => {
 const classes = computed(() => [
   'sa-control sa-control-focus sa-control-field block w-full',
   props.invalid ? 'border-danger' : '',
+  props.readonly ? 'bg-gray-50' : '',
   props.icon ? 'pl-9' : '',
   props.mono ? 'font-mono' : ''
 ])
@@ -61,10 +72,14 @@ const classes = computed(() => [
       v-bind="fieldAttrs"
       v-model="model"
       :type="props.type"
+      :readonly="props.readonly"
       :aria-invalid="props.invalid || undefined"
-      :class="[classes, $slots.trailing ? 'pr-9' : '']"
+      :class="[classes, props.readonly || $slots.trailing ? 'pr-9' : '']"
     />
-    <div v-if="$slots.trailing" class="absolute inset-y-0 right-3 flex items-center">
+    <div v-if="props.readonly" class="absolute inset-y-0 right-3 flex items-center">
+      <LockClosedIcon class="size-4 text-gray-500" />
+    </div>
+    <div v-else-if="$slots.trailing" class="absolute inset-y-0 right-3 flex items-center">
       <slot name="trailing" />
     </div>
   </div>
