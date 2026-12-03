@@ -182,9 +182,22 @@ function onSheetOpen(opened: boolean) {
 }
 
 function onSelect(values: string[]) {
-  model.value = values[0] ?? ''
+  if (!props.locked) {
+    model.value = values[0] ?? ''
+  }
   open.value = false
 }
+
+// A field the page locks while its list is open closes it: the list would offer a choice the field
+// no longer takes.
+watch(
+  () => props.locked,
+  (locked) => {
+    if (locked) {
+      open.value = false
+    }
+  }
+)
 
 // The overlay would focus the first thing it holds; the list knows where its focus belongs.
 function onOpenAutoFocus(event: Event) {
@@ -214,7 +227,7 @@ function onSheetCloseAutoFocus(event: Event) {
         class="sa-control sa-control-focus sa-control-field flex w-full items-center gap-2 text-left"
         :class="[
           invalid ? 'border-danger' : '',
-          locked ? 'cursor-default bg-gray-50' : 'enabled:cursor-pointer'
+          locked ? 'bg-gray-50 enabled:cursor-default' : 'enabled:cursor-pointer'
         ]"
       >
         <span :id="valueId" class="flex min-w-0 flex-1 items-center gap-2">

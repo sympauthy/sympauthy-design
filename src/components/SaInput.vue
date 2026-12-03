@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { computed, useAttrs, type Component } from 'vue'
+import { computed, type Component } from 'vue'
 import { LockClosedIcon } from '@heroicons/vue/20/solid'
+import { useControlAttrs } from './controlAttrs'
 import { useFieldDescription } from './fieldDescription'
 
 /**
@@ -50,13 +51,7 @@ const description = useFieldDescription()
 // field itself: a placeholder on a `div` would never be read.
 defineOptions({ inheritAttrs: false })
 
-const attrs = useAttrs()
-const fieldAttrs = computed(() => {
-  const rest = { ...attrs }
-  delete rest.class
-  delete rest.style
-  return rest
-})
+const { attrs, fieldAttrs } = useControlAttrs()
 
 const classes = computed(() => [
   'sa-control sa-control-focus sa-control-field block w-full',
@@ -83,7 +78,10 @@ const classes = computed(() => [
       :aria-invalid="props.invalid || undefined"
       :class="[classes, props.locked || $slots.trailing ? 'pr-9' : '']"
     />
-    <div v-if="props.locked" class="absolute inset-y-0 right-3 flex items-center">
+    <div
+      v-if="props.locked"
+      class="pointer-events-none absolute inset-y-0 right-3 flex items-center"
+    >
       <LockClosedIcon class="size-4 text-gray-500" />
     </div>
     <div v-else-if="$slots.trailing" class="absolute inset-y-0 right-3 flex items-center">

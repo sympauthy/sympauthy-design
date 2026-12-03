@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import { computed, ref, useAttrs } from 'vue'
-import { ChevronDownIcon, LockClosedIcon } from '@heroicons/vue/20/solid'
+import { computed, onMounted, onUpdated, ref } from 'vue'
+import { ChevronDownIcon } from '@heroicons/vue/20/solid'
+import SaInput from './SaInput.vue'
+import { useControlAttrs } from './controlAttrs'
 import { useFieldDescription } from './fieldDescription'
 
 /**
@@ -8,9 +10,9 @@ import { useFieldDescription } from './fieldDescription'
  * browser's arrow is replaced by a chevron, since it follows neither the theme nor the box's
  * padding, and a list the deployment sizes reaches for `SaListbox` instead.
  *
- * A locked select draws a lock in place of the chevron. A `<select>` has no `readonly` of its own, so
- * it ignores a press and every key but Tab, and puts back any choice that still reaches it, as one a
- * screen reader makes.
+ * A `<select>` has no `readonly`, so a locked one is drawn as a locked SaInput holding the chosen
+ * option's words, which takes the `id` and the description. The select stays, hidden, so that its
+ * value is still sent with its form.
  */
 const props = withDefaults(
   defineProps<{
@@ -28,63 +30,58 @@ const props = withDefaults(
 const model = defineModel<string>({ default: '' })
 const description = useFieldDescription()
 
-const select = ref<HTMLSelectElement>()
-
-const value = computed({
-  get: () => model.value,
-  set: (chosen) => {
-    if (!props.locked) {
-      model.value = chosen
-    } else if (select.value) {
-      select.value.value = model.value
-    }
-  }
-})
-
-// Tab leaves it; any other key would open its list or change its choice.
-function onKeydown(event: KeyboardEvent) {
-  if (props.locked && event.key !== 'Tab') {
-    event.preventDefault()
-  }
-}
-
 // As SaInput: `class` sizes the wrapper the chevron is positioned against, and everything else a
 // caller says is said to the select.
 defineOptions({ inheritAttrs: false })
 
-const attrs = useAttrs()
-const fieldAttrs = computed(() => {
-  const rest = { ...attrs }
-  delete rest.class
-  delete rest.style
-  return rest
-})
+const { attrs, fieldAttrs } = useControlAttrs()
+
+// While locked, what names and describes the field goes to the input a person reaches, and what the
+// form reads, as `name` and `disabled`, stays on the select.
+const named = (key: string) => key === 'id' || key.startsWith('aria-')
+const inputAttrs = computed(() =>
+  Object.fromEntries(Object.entries(fieldAttrs.value).filter(([key]) => named(key)))
+)
+const selectAttrs = computed(() =>
+  props.locked
+    ? Object.fromEntries(Object.entries(fieldAttrs.value).filter(([key]) => !named(key)))
+    : fieldAttrs.value
+)
+
+const select = ref<HTMLSelectElement>()
+
+// The options are the slot's, so their words are read from the select once it is drawn.
+const chosenLabel = ref('')
+function readChosenLabel() {
+  const options = Array.from(select.value?.options ?? [])
+  chosenLabel.value = options.find((option) => option.value === model.value)?.text ?? ''
+}
+onMounted(readChosenLabel)
+onUpdated(readChosenLabel)
 </script>
 
 <template>
   <div class="relative" :class="attrs.class" :style="attrs.style">
+    <SaInput
+      v-if="props.locked"
+      v-bind="inputAttrs"
+      :model-value="chosenLabel"
+      :invalid="props.invalid"
+      locked
+    />
     <select
       ref="select"
-      :aria-describedby="description"
-      v-bind="fieldAttrs"
-      v-model="value"
+      :aria-describedby="props.locked ? undefined : description"
+      v-bind="selectAttrs"
+      v-model="model"
       :aria-invalid="props.invalid || undefined"
-      :aria-readonly="props.locked || undefined"
-      class="sa-control sa-control-focus sa-control-field block w-full appearance-none pr-9"
-      :class="[
-        props.invalid ? 'border-danger' : '',
-        props.locked ? 'pointer-events-none bg-gray-50' : ''
-      ]"
-      @keydown="onKeydown"
+      class="sa-control sa-control-focus sa-control-field w-full appearance-none pr-9"
+      :class="[props.invalid ? 'border-danger' : '', props.locked ? 'hidden' : 'block']"
     >
       <slot />
     </select>
-    <LockClosedIcon
-      v-if="props.locked"
-      class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500"
-    />
     <ChevronDownIcon
-      v-else
+      v-if="!props.locked"
       class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-gray-500"
     />
   </div>

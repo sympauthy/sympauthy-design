@@ -66,6 +66,10 @@ foundation](../../pages/foundations/iconography.md).
 **A component's module runs nothing at its top level but declarations.** That keeps a component an
 app does not import out of its bundle, through the one barrel in `src/index.ts`.
 
+**A control drawn in a wrapper takes its attributes through `useControlAttrs()`.** `class` and
+`style` reach the wrapper and everything else the control; a copy of the split loses an attribute a
+caller adds after mount.
+
 **A class the package draws is written in `src/components/`.** The `@source` of `src/components.css`
 reads that directory and nothing else in `src/`, so that an app writes no path into `node_modules`.
 A class written elsewhere reaches no app's stylesheet, and the build reports nothing.
@@ -142,8 +146,9 @@ follows the source, which is the authority.
 **What _built like the admin_ means, past tables, records and a sidebar.** No such third app exists
 yet, so it is a judgement made per component, and the first one corrects it.
 
-**A locked password, list of tags or radio group.** No form locks one yet, so none takes `locked`;
-the first that does takes it by the rule above.
+**A locked password, list of tags, radio group or listbox.** No form locks one yet, so none declares
+`locked`; `SaPasswordInput` hands one on to `SaInput` with its other attributes, which draws the lock
+in place of its toggle. The first form locking one takes it by the rule above.
 
 **`sideEffects` in `package.json`.** An app's bundler drops a component nothing imports without it,
 and declaring it would mean listing the stylesheets an app imports for their effect.
