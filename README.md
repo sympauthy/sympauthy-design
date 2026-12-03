@@ -13,7 +13,7 @@ documents them.
 ## Use it in an app
 
 ```sh
-npm install github:sympauthy/sympauthy-design#v0.14.0
+npm install github:sympauthy/sympauthy-design#v0.15.0
 ```
 
 ```css
