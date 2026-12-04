@@ -8,7 +8,7 @@ import SaSheet from './SaSheet.vue'
 import { useFieldDescription } from './fieldDescription'
 import { useFieldLabel } from './fieldLabel'
 import { usePortalBody } from './portalBody'
-import { saListGrowsQuery } from './useSaListGrows'
+import { saBelowSm } from './useSaListGrows'
 
 /**
  * One value among many, picked from a field that opens a `SaListbox` on request: a control for
@@ -107,8 +107,7 @@ const listed = computed<SaListboxOption[]>(() => {
 })
 
 function show() {
-  const view = button.value?.ownerDocument.defaultView
-  sheet.value = !!view?.matchMedia(saListGrowsQuery()).matches
+  sheet.value = saBelowSm(button.value)
   search.value = ''
   open.value = true
 }

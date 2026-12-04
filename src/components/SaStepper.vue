@@ -23,7 +23,10 @@ export interface SaStep {
 const props = withDefaults(
   defineProps<{
     steps: SaStep[]
-    /** The step on screen, counted from 0. */
+    /**
+     * The step on screen, counted from 0, and held among the steps: one past the last draws the last
+     * as current rather than "Step 6 of 5".
+     */
     current: number
     /**
      * Holds the done steps where they are, once the flow has created what it shows only once, as an
@@ -43,17 +46,25 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+/** The step on screen, among the steps there are. */
+const at = computed(() => Math.min(Math.max(props.current, 0), props.steps.length - 1))
+
 /** Says which step is on screen, as "Step 3 of 5". */
 const position = computed(() =>
-  t('sa.stepper.position', { current: props.current + 1, total: props.steps.length })
+  t('sa.stepper.position', { current: at.value + 1, total: props.steps.length })
 )
-
-const currentLabel = computed(() => props.steps[props.current]?.label)
 
 type State = 'done' | 'current' | 'notStarted'
 
-const stateOf = (index: number): State =>
-  index < props.current ? 'done' : index === props.current ? 'current' : 'notStarted'
+/** Each step, with the state that follows from where it sits. */
+const rows = computed(() =>
+  props.steps.map((step, index) => ({
+    step,
+    index,
+    state: (index < at.value ? 'done' : index === at.value ? 'current' : 'notStarted') as State,
+    last: index === props.steps.length - 1
+  }))
+)
 
 const dotClasses: Record<State, string> = {
   done: 'border-primary bg-primary text-on-primary',
@@ -65,52 +76,52 @@ const dotClasses: Record<State, string> = {
 </script>
 
 <template>
-  <div>
+  <div v-if="steps.length">
     <nav :aria-label="t('sa.stepper.label')" class="hidden sm:block">
       <p class="sa-field-label mb-4">{{ position }}</p>
       <ol>
         <li
-          v-for="(step, index) in steps"
+          v-for="{ step, index, state, last } in rows"
           :key="index"
-          :aria-current="stateOf(index) === 'current' ? 'step' : undefined"
+          :aria-current="state === 'current' ? 'step' : undefined"
           class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3"
         >
           <div aria-hidden="true" class="flex flex-col items-center">
             <span
               class="flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold tabular-nums"
-              :class="dotClasses[stateOf(index)]"
+              :class="dotClasses[state]"
             >
-              <CheckIcon v-if="stateOf(index) === 'done'" class="size-4" />
+              <CheckIcon v-if="state === 'done'" class="size-4" />
               <template v-else>{{ index + 1 }}</template>
             </span>
             <span
-              v-if="index < steps.length - 1"
+              v-if="!last"
               class="min-h-4 w-0.5 flex-1"
-              :class="stateOf(index) === 'done' ? 'bg-primary' : 'bg-gray-200'"
+              :class="state === 'done' ? 'bg-primary' : 'bg-gray-200'"
             />
           </div>
 
           <!-- Its top padding centres the name's first line on the dot. -->
           <div
             class="flex min-w-0 flex-col items-start gap-0.5 pt-1 text-sm wrap-anywhere"
-            :class="{ 'pb-6': index < steps.length - 1 }"
+            :class="{ 'pb-6': !last }"
           >
             <!-- A standing link's look and target, rather than a text button's padded box, so that
-                 its name lines up with the others'. -->
+                 its name lines up with the others': not centred in its minimum width. -->
             <button
-              v-if="stateOf(index) === 'done' && !locked"
+              v-if="state === 'done' && !locked"
               type="button"
-              class="sa-link relative max-w-full text-left font-medium after:absolute after:inset-x-0 after:top-1/2 after:h-full after:min-h-control after:min-w-control after:-translate-y-1/2"
+              class="sa-link sa-link-target max-w-full min-w-control text-left font-medium"
               @click="emit('select', index)"
             >
               <span aria-hidden="true">{{ step.label }}</span>
               <span class="sr-only">{{ t('sa.stepper.goBack', { step: step.label }) }}</span>
             </button>
-            <span v-else-if="stateOf(index) === 'done'" class="font-medium text-gray-900">
+            <span v-else-if="state === 'done'" class="font-medium text-gray-900">
               <span aria-hidden="true">{{ step.label }}</span>
               <span class="sr-only">{{ t('sa.stepper.done', { step: step.label }) }}</span>
             </span>
-            <span v-else-if="stateOf(index) === 'current'" class="font-semibold text-gray-900">
+            <span v-else-if="state === 'current'" class="font-semibold text-gray-900">
               {{ step.label }}
             </span>
             <span v-else class="font-medium text-gray-500">
@@ -118,7 +129,7 @@ const dotClasses: Record<State, string> = {
               <span class="sr-only">{{ t('sa.stepper.notStarted', { step: step.label }) }}</span>
             </span>
 
-            <span v-if="stateOf(index) === 'done' && step.summary" class="text-gray-500">
+            <span v-if="state === 'done' && step.summary" class="text-gray-500">
               {{ step.summary }}
             </span>
           </div>
@@ -130,16 +141,16 @@ const dotClasses: Record<State, string> = {
     <div class="flex flex-col gap-2 border-b border-gray-200 bg-white px-4 py-3 sm:hidden">
       <p class="flex items-baseline gap-2 text-sm">
         <span class="min-w-0 flex-1 font-semibold wrap-anywhere text-gray-900">
-          {{ currentLabel }}
+          {{ steps[at]?.label }}
         </span>
         <span class="shrink-0 text-xs whitespace-nowrap text-gray-500">{{ position }}</span>
       </p>
       <div aria-hidden="true" class="flex gap-1">
         <span
-          v-for="(step, index) in steps"
+          v-for="{ index } in rows"
           :key="index"
           class="h-1 flex-1 rounded-full"
-          :class="index <= current ? 'bg-primary' : 'bg-gray-200'"
+          :class="index <= at ? 'bg-primary' : 'bg-gray-200'"
         />
       </div>
     </div>

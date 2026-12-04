@@ -50,17 +50,17 @@ const current = ref(2)
 ## Look
 
 - **From `sm:`, a list** of the steps, top to bottom, under "Step 3 of 5" in `panel-label`, uppercase `ink-500`, `space-4` over the first step.
-- **Step**: a 28px dot with a 2px ring and its number in 12px/700, beside its name in 14px, the dots joined by a 2px line running down to the next; 24px between two steps. A long name or summary wraps onto as many lines as it needs, and is never cut.
+- **Step**: a 28px dot with a 2px ring and its number in 12px/700, beside its name in 14px, the dots joined by a 2px line running down to the next; `space-6` between two steps. A long name or summary wraps onto as many lines as it needs, and is never cut.
 - **Done**: the dot filled `primary`, a check in `on-primary` in place of its number, and the summary of its answer under the name in `ink-500`, where the app gave one. The name has a standing [Link](/components/link)'s look and target: `primary`, underlined, with an undrawn `control-height` target around its text, rather than a text [Button](/components/button)'s padded box, so that it lines up with the other steps' names.
 - **Done and locked**: drawn as a done step, but its name is plain `ink-900` text. It draws no lock: it is not a locked control.
 - **Current**: the dot filled `surface` with a `primary` ring around its number, in `primary`, and its name at 600 in `ink-900`.
 - **Not started**: the dot filled `surface` with an `ink-400` ring around its number, and the number and name in `ink-500`. `ink-400` holds 3:1 against the `ground` around the dot and the `surface` inside it, since the ring is what tells this step from the current one (see [Color](/foundations/color#accessibility)).
 - **Line**: `primary` from a done step to the next, `ink-200` from any other. It repeats what the dots say, so it is not held to 3:1.
-- **Below `sm:`, a strip** in place of the list, the width of its container, on a `surface` band of its own with an `ink-200` rule under it. It holds the current step's name in 14px/600 `ink-900`, wrapping onto as many lines as it needs, and "Step 3 of 5" beside its first line in 12px `ink-500`, never cut nor wrapped; under them, a bar of one 4px segment per step, 4px apart, the segments up to and including the current one in `primary` and the others in `ink-200`. An app reaching the edges of the screen with it draws it outside its page's padding, directly under the [Breadcrumb](/components/breadcrumb)'s bar.
+- **Below `sm:`, a strip** in place of the list, the width of its container, on a `surface` band of its own with an `ink-200` rule under it. It holds the current step's name in 14px/600 `ink-900`, wrapping onto as many lines as it needs, and "Step 3 of 5" beside its first line in 12px `ink-500`, never cut nor wrapped; under them, a bar of one 4px segment per step, `space-1` apart, the segments up to and including the current one in `primary` and the others in `ink-200`. An app reaching the edges of the screen with it draws it outside its page's padding, directly under the [Breadcrumb](/components/breadcrumb)'s bar.
 
 ## Behavior
 
-- **State**: a step's state follows from where it sits. Every step before `current` is done, and every step after it is not started.
+- **State**: a step's state follows from where it sits. Every step before `current` is done, and every step after it is not started. A `current` past the last step draws the last as current, and a stepper with no steps draws nothing.
 - **Summary**: drawn under a done step only. One the app gives for a step after the current one, as after a person goes back from step 3 to step 1, is not drawn until that step is done again.
 - **Going back**: pressing a done step's name emits `select` with its index, and the app moves there. The stepper holds no step of its own.
 - **Locked** (`locked`): a done step's name is out of the tab order, and pressing it does nothing.
@@ -91,7 +91,7 @@ The consumer provides the steps, which one is current, whether the done steps ar
 | Name      | Type                    | Default | Description                                                             |
 | --------- | ----------------------- | ------- | ----------------------------------------------------------------------- |
 | `steps`   | `SaStep[]`              |         | Required. Each step's `label`, and the `summary` of its answer, if any. |
-| `current` | `number`                |         | Required. The step on screen, counted from 0.                           |
+| `current` | `number`                |         | Required. The step on screen, counted from 0, and held among the steps. |
 | `locked`  | `boolean`               | `false` | The done steps lead nowhere.                                            |
 | `@select` | event (`index: number`) |         | A done step was picked; the app moves to it.                            |
 

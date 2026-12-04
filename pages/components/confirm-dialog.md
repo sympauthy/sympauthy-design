@@ -12,6 +12,7 @@ const slow = ref(false)
 const slowLoading = ref(false)
 const slowError = ref(null)
 function confirmSlow() {
+  slowError.value = null
   slowLoading.value = true
   setTimeout(() => {
     slowLoading.value = false

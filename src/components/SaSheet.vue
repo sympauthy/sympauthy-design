@@ -10,6 +10,7 @@ import {
   DialogRoot,
   DialogTitle
 } from 'reka-ui'
+import { useDismissGuard } from './dismissGuard'
 import { usePortalBody } from './portalBody'
 
 /**
@@ -46,7 +47,8 @@ const portalBody = usePortalBody()
 /**
  * The part of the screen the sheet fills: the visual viewport, which a phone's keyboard shrinks where
  * it leaves the layout viewport whole, as iOS Safari and Chrome on Android do. Filling the layout
- * viewport would leave the end of what it holds under the keyboard.
+ * viewport would leave the end of what it holds under the keyboard. It is kept as the sheet closes,
+ * so that it slides down from where it stood, and read again as it opens.
  */
 const visible = ref<{ top: number; height: number }>()
 let stopFollowing: (() => void) | undefined
@@ -65,12 +67,13 @@ function followVisibleViewport() {
   stopFollowing = () => {
     viewport.removeEventListener('resize', update)
     viewport.removeEventListener('scroll', update)
-    visible.value = undefined
   }
 }
 
+// Follows it once the sheet is open and knows the window it is drawn in, which a sheet mounted open
+// learns only as it mounts.
 watch(
-  () => props.open,
+  () => props.open && portalBody.value,
   (shown) => {
     stopFollowing?.()
     stopFollowing = undefined
@@ -82,15 +85,10 @@ watch(
 
 onBeforeUnmount(() => stopFollowing?.())
 
-// reka-ui only emits `update:open(false)` on a person dismissing the sheet, never when the parent
-// flips `open`, so a parent closing it gets no second `close`.
-function onOpenChange(value: boolean) {
-  if (!value) emit('close')
-}
-
-function preventWhenDisabled(event: Event) {
-  if (props.dismissDisabled) event.preventDefault()
-}
+const { onOpenChange, preventWhenDisabled } = useDismissGuard(
+  () => props.dismissDisabled,
+  () => emit('close')
+)
 </script>
 
 <template>

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SaAlert from './SaAlert.vue'
 import SaButton, { type SaButtonVariant } from './SaButton.vue'
 import SaDialog from './SaDialog.vue'
 import SaSheet from './SaSheet.vue'
 import { usePortalBody } from './portalBody'
-import { saListGrowsQuery } from './useSaListGrows'
+import { saBelowSm } from './useSaListGrows'
 
 /**
  * The question a destructive action asks before it reaches the server. Its no, "No, cancel", takes
@@ -44,23 +44,19 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const portalBody = usePortalBody()
 
+// It opens once it knows the document it is drawn in, which a dialog mounted open learns only as it
+// mounts: the window it would read its width from before then is the page's, not a frame's.
+const shown = computed(() => props.open && portalBody.value !== undefined)
+
 // Whether it opens as a sheet, read as it opens from the window it is drawn in, which is a frame's
 // own in the site's demos. It holds until it opens again, so that a sheet closes as a sheet.
 const sheet = ref(false)
 
-watch(
-  () => props.open,
-  (opened) => {
-    if (!opened) {
-      return
-    }
-    const view =
-      portalBody.value?.ownerDocument.defaultView ??
-      (typeof window === 'undefined' ? undefined : window)
-    sheet.value = !!view?.matchMedia(saListGrowsQuery()).matches
-  },
-  { immediate: true }
-)
+watch(shown, (opened) => {
+  if (opened) {
+    sheet.value = saBelowSm(portalBody.value)
+  }
+})
 
 const sheetCancel = ref<InstanceType<typeof SaButton>>()
 
@@ -72,7 +68,7 @@ function onSheetOpenAutoFocus(event: Event) {
 </script>
 
 <template>
-  <SaDialog :open="open && !sheet" :dismiss-disabled="loading" @close="emit('cancel')">
+  <SaDialog :open="shown && !sheet" :dismiss-disabled="loading" @close="emit('cancel')">
     <template #title>
       <slot name="title" />
     </template>
@@ -101,7 +97,7 @@ function onSheetOpenAutoFocus(event: Event) {
   </SaDialog>
 
   <SaSheet
-    :open="open && sheet"
+    :open="shown && sheet"
     :dismiss-disabled="loading"
     @close="emit('cancel')"
     @open-auto-focus="onSheetOpenAutoFocus"
