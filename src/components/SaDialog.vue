@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { useSlots } from 'vue'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
+import { usePortalBody } from './portalBody'
 
 /**
  * The shell of any dialog: the scrim, the centred card, the title and the footer its buttons sit in.
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
+const portalBody = usePortalBody()
 
 // reka-ui only emits `update:open(false)` on a person dismissing the dialog, never when the parent
 // flips `open`, so a parent closing it once a request succeeds gets no second `close`.
@@ -39,7 +41,7 @@ function preventWhenDisabled(event: Event) {
 
 <template>
   <DialogRoot :open="open" @update:open="onOpenChange">
-    <DialogPortal>
+    <DialogPortal :to="portalBody">
       <DialogOverlay class="sa-dialog-animated fixed inset-0 z-50 bg-nav/50" />
       <DialogContent
         class="sa-dialog-animated fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700 sm:p-6"

@@ -30,6 +30,7 @@ Components are grouped by where they are drawn. **Common** components ship in `@
 - [Sidebar](./sidebar) — an app's navigation, dark in every theme.
 - [Skeleton](./skeleton) — the place of a value that has not arrived.
 - [Spinner](./spinner) — a request in flight.
+- [Stepper](./stepper) — how far along a process with steps a person is, and the way back to a done step.
 - [Table](./table) — a list of records in one card, and what it shows while it waits, fails or is empty.
 - [TableEnd](./table-end) — the end of a phone's list, which grows as it is scrolled.
 - [TableFilters](./table-filters) — what narrows a table.

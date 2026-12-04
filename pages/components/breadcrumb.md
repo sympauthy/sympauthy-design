@@ -48,7 +48,7 @@ const modes = [
 
 - **Every screen inside an [AppShell](/components/app-shell)**, in its `#bar`.
 - **`SaPageActions`**: what a screen lets a person do, written where the action belongs in the screen's own file and drawn in the bar, so that it sits in the same place on every screen and does not move when a filter appears under it. A collection's action is a [Button](/components/button), and a record's are a [Menu](/components/menu). Below `sm:` it is always a Menu's mark with no border, even for a single action.
-- **Not for** a process with steps: nothing here says how far along a person is.
+- **Not for** a process with steps: nothing here says how far along a person is. Use [Stepper](/components/stepper), whose strip sits under the bar on a phone.
 
 ## Look
 
@@ -103,3 +103,4 @@ The consumer provides the items and what draws their links, since the component 
 - [Navigation](/foundations/navigation): what decides the ancestors and the way back.
 - [AppShell](/components/app-shell): where it goes.
 - [Button](/components/button) and [Menu](/components/menu): what goes in `SaPageActions`.
+- [Stepper](/components/stepper): how far along a process with steps a person is, under the bar on a phone.

@@ -142,6 +142,7 @@ export default defineConfig({
           { text: 'Sidebar', link: '/components/sidebar' },
           { text: 'Skeleton', link: '/components/skeleton' },
           { text: 'Spinner', link: '/components/spinner' },
+          { text: 'Stepper', link: '/components/stepper' },
           { text: 'Table', link: '/components/table' },
           { text: 'TableEnd', link: '/components/table-end' },
           { text: 'TableFilters', link: '/components/table-filters' },

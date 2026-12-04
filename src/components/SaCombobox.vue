@@ -1,20 +1,10 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronUpDownIcon, LockClosedIcon, XMarkIcon } from '@heroicons/vue/20/solid'
-import {
-  DialogClose,
-  DialogContent,
-  DialogOverlay,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-  PopoverContent,
-  PopoverPortal,
-  PopoverRoot,
-  PopoverTrigger
-} from 'reka-ui'
+import { ChevronUpDownIcon, LockClosedIcon } from '@heroicons/vue/20/solid'
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import SaListbox, { type SaListboxOption } from './SaListbox.vue'
+import SaSheet from './SaSheet.vue'
 import { useFieldDescription } from './fieldDescription'
 import { useFieldLabel } from './fieldLabel'
 import { usePortalBody } from './portalBody'
@@ -69,8 +59,6 @@ defineOptions({ inheritAttrs: false })
 
 const { t } = useI18n()
 
-// Names the sheet's close button, and is its title.
-const closeName = computed(() => t('sa.combobox.close'))
 const description = useFieldDescription()
 const field = useFieldLabel()
 const portalBody = usePortalBody()
@@ -118,45 +106,6 @@ const listed = computed<SaListboxOption[]>(() => {
   ]
 })
 
-/**
- * The part of the screen the sheet fills: the visual viewport, which a phone's keyboard shrinks where
- * it leaves the layout viewport whole, as iOS Safari and Chrome on Android do. Filling the layout
- * viewport would leave the end of the list under the keyboard.
- */
-const visible = ref<{ top: number; height: number }>()
-let stopFollowing: (() => void) | undefined
-
-function followVisibleViewport() {
-  const viewport = button.value?.ownerDocument.defaultView?.visualViewport
-  if (!viewport) {
-    return
-  }
-  const update = () => {
-    visible.value = { top: viewport.offsetTop, height: viewport.height }
-  }
-  update()
-  viewport.addEventListener('resize', update)
-  viewport.addEventListener('scroll', update)
-  stopFollowing = () => {
-    viewport.removeEventListener('resize', update)
-    viewport.removeEventListener('scroll', update)
-    visible.value = undefined
-  }
-}
-
-watch(
-  () => open.value && sheet.value,
-  (shown) => {
-    stopFollowing?.()
-    stopFollowing = undefined
-    if (shown) {
-      followVisibleViewport()
-    }
-  }
-)
-
-onBeforeUnmount(() => stopFollowing?.())
-
 function show() {
   const view = button.value?.ownerDocument.defaultView
   sheet.value = !!view?.matchMedia(saListGrowsQuery()).matches
@@ -171,12 +120,6 @@ function onPopoverOpen(opened: boolean) {
   if (opened) {
     show()
   } else {
-    open.value = false
-  }
-}
-
-function onSheetOpen(opened: boolean) {
-  if (!opened) {
     open.value = false
   }
 }
@@ -266,45 +209,21 @@ function onSheetCloseAutoFocus(event: Event) {
     </PopoverPortal>
   </PopoverRoot>
 
-  <DialogRoot :open="open && sheet" @update:open="onSheetOpen">
-    <DialogPortal :to="portalBody">
-      <DialogOverlay class="sa-dialog-animated fixed inset-0 z-50 bg-nav/50" />
-      <DialogContent
-        class="sa-sheet-animated fixed inset-0 z-50 flex flex-col bg-white text-gray-700"
-        :style="
-          visible
-            ? { top: `${visible.top}px`, bottom: 'auto', height: `${visible.height}px` }
-            : undefined
-        "
-        :aria-describedby="undefined"
-        @open-auto-focus="onOpenAutoFocus"
-        @close-auto-focus="onSheetCloseAutoFocus"
-      >
-        <div class="flex shrink-0 items-center gap-2 border-b border-gray-200 py-1 pr-1 pl-4">
-          <DialogTitle
-            as="h2"
-            class="min-w-0 flex-1 truncate text-base font-semibold text-gray-900"
-          >
-            {{ field?.text }}
-          </DialogTitle>
-          <DialogClose
-            :aria-label="closeName"
-            :title="closeName"
-            class="flex size-control shrink-0 items-center justify-center rounded-md text-gray-500 outline-primary -outline-offset-2 hover:text-gray-700 focus-visible:outline-2"
-          >
-            <XMarkIcon class="size-5" />
-          </DialogClose>
-        </div>
-        <SaListbox
-          ref="listbox"
-          v-model:search="search"
-          fill
-          :options="listed"
-          :selected="model === '' ? [] : [model]"
-          :search-placeholder="searchPlaceholder"
-          @select="onSelect"
-        />
-      </DialogContent>
-    </DialogPortal>
-  </DialogRoot>
+  <SaSheet
+    :open="open && sheet"
+    @close="open = false"
+    @open-auto-focus="onOpenAutoFocus"
+    @close-auto-focus="onSheetCloseAutoFocus"
+  >
+    <template #title>{{ field?.text }}</template>
+    <SaListbox
+      ref="listbox"
+      v-model:search="search"
+      fill
+      :options="listed"
+      :selected="model === '' ? [] : [model]"
+      :search-placeholder="searchPlaceholder"
+      @select="onSelect"
+    />
+  </SaSheet>
 </template>

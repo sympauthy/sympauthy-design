@@ -66,5 +66,5 @@ The consumer provides whether it is open, the title, the body and the buttons.
 ## Related
 
 - [Card](/components/card): the box it draws.
-- [ConfirmDialog](/components/confirm-dialog): built on it.
+- [ConfirmDialog](/components/confirm-dialog): built on it from `sm:`, and a sheet below it.
 - [Focus, states and motion](/foundations/focus): its motion.
