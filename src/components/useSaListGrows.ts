@@ -11,6 +11,15 @@ export function saListGrowsQuery(): string {
 }
 
 /**
+ * Whether the window [node] is drawn in is below `sm:`, read once, as a component opens or measures.
+ * A demo's frame is a window of its own, so the node's is asked rather than the page's. `false` where
+ * there is no window to ask.
+ */
+export function saBelowSm(node: Node | null | undefined): boolean {
+  return !!node?.ownerDocument?.defaultView?.matchMedia(saListGrowsQuery()).matches
+}
+
+/**
  * Whether a list grows as it is scrolled, below `sm:`, rather than paging. A list that grows adds
  * each page it is handed below the rows it holds, and one that pages swaps them, so the caller reads
  * this to know which of the two a page it asks for is. Answered at once, so that the first request

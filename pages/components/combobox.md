@@ -66,7 +66,7 @@ const framedZone = ref({ phone: '', tablet: '' })
 - **Field**: `.sa-control`, so `control-height` tall, with the box, the border and the text of every [Field](/components/field) control. It shows the chosen option's label and its meta in the mono face and `ink-500`, or `placeholder` in `ink-500` while nothing is chosen, and a 16px up-and-down chevron in `ink-500` on its trailing edge. The label is cut with an ellipsis where it does not fit; the meta never is.
 - **List**: a [Listbox](/components/listbox), with its options, its search and its headings.
 - **Popover**, from `sm:`: under the field, as wide as it, `space-1` from it.
-- **Sheet**, below `sm:`: the full width of the screen and the height a phone's keyboard leaves of it, on `surface` over the scrim a [Dialog](/components/dialog) has. Its head is the field's label in 16px/600 `ink-900`, beside a close button: a 20px cross in `ink-500` in a `control-height` square, over an `ink-200` rule. The list fills the height under the search rather than stopping at 224px.
+- **Sheet**, below `sm:`: the full width of the screen and the height a phone's keyboard leaves of it, on `surface` over the scrim a [Dialog](/components/dialog) has. Its head is the field's label in 16px/600 `ink-900`, wrapping where it does not fit, beside a close button: a 20px cross in `ink-500` in a `control-height` square, over an `ink-200` rule. A [ConfirmDialog](/components/confirm-dialog) asks its question in the same sheet. The list fills the height under the search rather than stopping at 224px.
 - **Suggestion**: the suggested option under its own heading, at the top, and not again in its group.
 - **Clear**: an option at the very top, "Clear", once a value is chosen in an optional field.
 - **Locked**: the fill, the text and the lock of a locked [Field](/components/field) control, the lock in place of the chevron.
@@ -120,5 +120,6 @@ The consumer provides the options, the value binding, what is searched and what 
 - [Listbox](/components/listbox): the list it opens.
 - [Field](/components/field): the field it goes in, which gives it its label.
 - [Dialog](/components/dialog): the scrim and the focus the sheet holds.
+- [ConfirmDialog](/components/confirm-dialog): the same sheet, asking a destructive question.
 - [TableFilters](/components/table-filters): a popover over a listbox, opened from a button.
 - [Focus, states and motion](/foundations/focus): the sheet's slide.

@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, onUpdated, type Ref } from 'vue'
-import { saListGrowsQuery } from './useSaListGrows'
+import { saBelowSm } from './useSaListGrows'
 
 // Metrics used before the table has rendered any row, matching the header of a table ordered from
 // its columns, `control-height` and a rule. The row height is the one of the tallest kind of row (a row
@@ -72,7 +72,7 @@ export function useSaAutoPageSize(
       return
     }
     // Read from the window holding the table, which in a demo's frame is not the page's.
-    if (element.ownerDocument.defaultView?.matchMedia(saListGrowsQuery()).matches) {
+    if (saBelowSm(element)) {
       return
     }
 

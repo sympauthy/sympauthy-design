@@ -18,7 +18,7 @@ How a person moves between the screens of an app built like the admin, and how t
 - **A record's name leads to it.** A collection's rows link through the record's name ([Table](/components/table)), and no row is a link as a whole.
 - **A record's views depend on the width.** From `sm:` they are [Tabs](/components/tabs) under its summary, and the bar goes on naming the record. Below `sm:` it opens on its summary and a list of them, and each is a screen of its own with the record as its nearest ancestor.
 - **Below `sm:` what a screen lets a person do is always a [Menu](/components/menu)'s mark with no border, at the end of the bar.** That holds for a single action too, so that a phone finds it in one place and in one shape on every screen. What explains a view goes first in that menu, since a phone has no tab to draw it beside.
-- **Not for** a process with steps: a person finishes those, and there is nothing to go back up to.
+- **Not for** a process with steps: a person finishes those, and there is nothing to go back up to. A [Stepper](/components/stepper) says how far along it they are.
 
 ## Accessibility
 
@@ -33,3 +33,4 @@ How a person moves between the screens of an app built like the admin, and how t
 - [RecordPage](/components/record-page): a phone's list of a record's views.
 - [Tabs](/components/tabs): the same views, from `sm:`.
 - [Menu](/components/menu): a screen's actions.
+- [Stepper](/components/stepper): how far along a process with steps a person is.

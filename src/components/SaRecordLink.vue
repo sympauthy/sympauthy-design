@@ -33,7 +33,7 @@ withDefaults(defineProps<SaRecordLinkProps>(), {
   <component
     :is="linkAs"
     v-bind="link"
-    class="sa-record-link relative inline-flex max-w-full min-w-control items-end gap-1 font-semibold text-primary underline underline-offset-3 outline-primary after:absolute after:inset-x-0 after:top-1/2 after:h-control after:-translate-y-1/2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2"
+    class="sa-record-link sa-link-target inline-flex max-w-full min-w-control items-end gap-1 font-semibold text-primary underline underline-offset-3 outline-primary hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2"
     :class="{ 'sa-record-link-truncate': truncate, 'font-mono': mono }"
   >
     <span class="min-w-0" :class="truncate ? 'truncate' : '[overflow-wrap:anywhere]'">{{

@@ -47,6 +47,7 @@ import {
   SaSidebarAccount,
   SaSkeleton,
   SaSpinner,
+  SaStepper,
   SaSummaryCard,
   SaSummaryField,
   SaTable,
@@ -117,6 +118,7 @@ export default {
     app.component('SaSidebarAccount', SaSidebarAccount)
     app.component('SaSkeleton', SaSkeleton)
     app.component('SaSpinner', SaSpinner)
+    app.component('SaStepper', SaStepper)
     app.component('SaSummaryCard', SaSummaryCard)
     app.component('SaSummaryField', SaSummaryField)
     app.component('SaTable', SaTable)

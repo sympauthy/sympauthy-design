@@ -14,7 +14,6 @@ export const SA_MESSAGES_EN = {
       back: 'Back to {parent}'
     },
     combobox: {
-      close: 'Close',
       clear: 'Clear'
     },
     confirmDialog: {
@@ -50,12 +49,24 @@ export const SA_MESSAGES_EN = {
     passwordInput: {
       show: 'Show password'
     },
+    sheet: {
+      close: 'Close'
+    },
     sidebar: {
       label: 'Main',
       close: 'Close menu'
     },
     sidebarAccount: {
       signOut: 'Sign out'
+    },
+    stepper: {
+      label: 'Steps',
+      position: 'Step {current} of {total}',
+      /** What a screen reader hears for a done step, which leads back to it. */
+      goBack: '{step}, done, go back to this step',
+      /** The same, once the steps are locked and it leads nowhere. */
+      done: '{step}, done',
+      notStarted: '{step}, not started'
     },
     tableEnd: {
       loading: 'Loading more records...',

@@ -68,6 +68,15 @@
     @apply cursor-pointer text-primary underline outline-primary hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2;
   }
 
+  /**
+   * The target of a link standing on its own: a box the width of the link, as tall as its text and at
+   * least `control-height`, drawn by nothing and opening up no line. A link inside a sentence takes
+   * none, since its target would cover the lines around it.
+   */
+  .sa-link-target {
+    @apply relative after:absolute after:inset-x-0 after:top-1/2 after:h-full after:min-h-control after:-translate-y-1/2;
+  }
+
   /** A menu an overlay drops. Flat: a border, no shadow. */
   .sa-menu {
     @apply z-10 rounded-md border border-gray-200 bg-white;
