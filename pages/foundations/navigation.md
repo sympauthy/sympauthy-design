@@ -1,6 +1,6 @@
 # Navigation
 
-How a person moves between the screens of an app built like the admin, and how they get back. The flow has none of this: it is one card at a time, and a person moves on by finishing it.
+How a person moves between the screens of an app built like the admin, and how they get back. The flow has none of this: it is one card at a time, and a person moves on by finishing it, or goes back to the step before with [Back](/components/back-button), where the step offers one.
 
 ## Usage
 

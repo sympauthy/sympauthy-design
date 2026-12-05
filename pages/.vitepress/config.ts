@@ -157,6 +157,7 @@ export default defineConfig({
         text: 'Flow',
         items: [
           { text: 'AuthCard', link: '/components/auth-card' },
+          { text: 'BackButton', link: '/components/back-button' },
           { text: 'CodeInput', link: '/components/code-input' },
           { text: 'ConfirmRequest', link: '/components/confirm-request' }
         ]

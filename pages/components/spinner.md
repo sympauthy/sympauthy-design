@@ -16,7 +16,7 @@ A request in flight, drawn in the color of the text around it.
 - **`size="sm"`**: inside a control.
 - **`size="md"`**, the default: beside a line saying what is being waited for.
 - **`size="lg"`**: alone on a screen that is nothing but the wait.
-- **Not for** a button in flight: pass `submitting` or `loading` to [Button](/components/button), which draws its own.
+- **Not for** a button in flight: pass `submitting` or `loading` to [Button](/components/button), which draws its own, as [BackButton](/components/back-button) does while going back.
 
 ## Look
 
