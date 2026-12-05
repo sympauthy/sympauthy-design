@@ -43,6 +43,7 @@ Components are grouped by where they are drawn. **Common** components ship in `@
 ## Flow
 
 - [AuthCard](./auth-card) — the page every flow screen is: brand header, card, footer.
+- [BackButton](./back-button) — the way back to the step before, at the top-left of a flow card.
 - [CodeInput](./code-input) — six digit boxes for a one-time code.
 - [ConfirmRequest](./confirm-request) — what a client asks to do on the account, and an explicit yes or no.
 

@@ -71,6 +71,7 @@ const modes = [{ mode: 'phone', crop: 280 }, { mode: 'tablet', label: 'Tablet an
 - **`collapseLabel`**: a control of a toolbar, which keeps only its icon below `sm:`.
 - **`collapsedIcon`**: a control that needs a mark only where its label is gone, such as a [Menu](/components/menu)'s trigger in a phone's bar.
 - **`iconOnly`**: a mark that says the rest at every width, such as refreshing a list or a row's menu.
+- **Not for** the control at the top-left of a flow card that goes back to the step before: that is a [BackButton](/components/back-button).
 - **Not for** a second filled button: Bordeaux stays the only solid one, so a destructive action takes the soft `variant="danger"`.
 
 ## Look

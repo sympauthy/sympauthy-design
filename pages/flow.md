@@ -6,10 +6,11 @@ This page says which component draws each part of a page, and what a page puts i
 
 ## Anatomy of a page
 
-Every page is an [AuthCard](/components/auth-card): the brand header, one card, then the "Powered by SympAuthy" footer, centred on `ground`. Its widths are [Layout](/foundations/layout)'s. Nothing else goes on the page: no sidebar, no navigation, no illustration.
+Every page is an [AuthCard](/components/auth-card): the brand header, one card, then the "Powered by SympAuthy" footer, centred on `ground`. Its widths are [Layout](/foundations/layout)'s. Nothing else goes on the page: no sidebar, no navigation, no illustration. Inside the card, the way back is [Back](/components/back-button), at the top-left above the title, where the page's step offers one.
 
 ## Inside the card
 
+- **Back is neither the card's primary action nor a secondary path.** It is a [BackButton](/components/back-button), above the title, where the page's step offers a way back. An action of the page whose meaning includes going back, such as the reset's "Use a different {identifier}", stays the page's own control, and shows the going back on Back.
 - **One primary action per card**, a full-width [Button](/components/button), and the last control of the form.
 - **A secondary path is a link or an outline button**, never a second filled button: "Forgot password?" is a [Link](/components/link)'s `SaLink` under the form's primary action; "No, cancel" on the confirm page is an outline button under "Yes, continue".
 - **Identity providers come first, then a divider, then the password form.** Each provider is an outline button carrying the provider's name ("Continue with Google"); the divider reads "or". One card keeps a single h1, and reads top to bottom on a phone.
