@@ -102,6 +102,7 @@ list.pages = computed(() => Math.max(1, Math.ceil(list.matching.length / PAGE_SI
 - **`filtered`** on a [Table](/components/table)'s header: marks the column a filter narrows, read from `isFiltered`.
 - **`initial`**: a filter the list starts with, such as one a link asked for.
 - **Not for** a free text search: that is a field in the table's `#toolbar`.
+- **Not for** the time a list of timestamped records is read within, which is always set: a [TableTimeRange](/components/table-time-range), which stays out of the band and which "Clear filters" leaves as it is.
 
 ## Look
 
@@ -191,3 +192,4 @@ The consumer provides the fields and the summary, and turns what `complete` hold
 - [Field](/components/field): the condition of a filter's popover.
 - [Popover](/components/popover): the surface it opens on.
 - [TableSort](/components/table-sort): what orders the same list.
+- [TableTimeRange](/components/table-time-range): the time range the same list is read within.

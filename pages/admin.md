@@ -17,6 +17,7 @@ Drawn by [Table](/components/table).
 - **One card holds a collection**: the toolbar, the filters while one is applied, the table and the pagination bar.
 - **A column that orders the list** is a button in its header, and a phone reaches the same order through a control in the toolbar ([TableSort](/components/table-sort)).
 - **A filter** is chosen in a popover and read as a sentence in a band under the toolbar ([TableFilters](/components/table-filters)). Which fields exist is the collection's capability document.
+- **A collection of timestamped records**, as the security events, is read within a time range chosen in the toolbar, one always set and never a filter ([TableTimeRange](/components/table-time-range)). Its records' time is drawn over their day ([TableTime](/components/table-time)).
 - **From `sm:` the card's foot is a [Pagination](/components/pagination).** Below `sm:` the list grows as it is scrolled instead ([TableEnd](/components/table-end)): a first page is 20 rows, and a person coming back from a row finds the rows and the scroll they left.
 - **An empty collection is one sentence**, centred in the card.
 

@@ -120,6 +120,34 @@ export const SA_MESSAGES_EN = {
     },
     tagsInput: {
       remove: 'Remove {value}'
+    },
+    timeRange: {
+      /** What names the control and its menu. */
+      label: 'Time',
+      current: 'Time: {range}',
+      ranges: {
+        lastHour: 'Last hour',
+        last24Hours: 'Last 24 hours',
+        last7Days: 'Last 7 days',
+        last30Days: 'Last 30 days',
+        /** How long a record is kept, worded by the units below. */
+        allKept: 'All kept ({duration})'
+      },
+      /** What the button says below `sm:`, where it shares its line: the range's length alone. */
+      short: {
+        lastHour: 'Last hour',
+        last24Hours: '24 hours',
+        last7Days: '7 days',
+        last30Days: '30 days',
+        allKept: 'All kept'
+      },
+      /** The hint of the last hour: the time now, then the time an hour ago. */
+      backTo: '{now} back to {start}',
+      since: 'since {start}',
+      days: '{count} day | {count} days',
+      hours: '{count} hour | {count} hours',
+      minutes: '{count} minute | {count} minutes',
+      seconds: '{count} second | {count} seconds'
     }
   }
 }

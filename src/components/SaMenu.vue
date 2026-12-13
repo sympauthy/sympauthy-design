@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, type Component } from 'vue'
+import { type Component } from 'vue'
 import { ChevronDownIcon } from '@heroicons/vue/20/solid'
 import {
   DropdownMenuContent,
@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from 'reka-ui'
-import { usePortalBody } from './portalBody'
+import { usePortalBody, usePortalModal } from './portalBody'
 import SaButton, { type SaButtonVariant } from './SaButton.vue'
 
 export interface SaMenuItem {
@@ -56,9 +56,7 @@ const MARK_BELOW_SM =
   'max-sm:border-transparent max-sm:bg-transparent max-sm:data-[state=open]:border-gray-400 max-sm:data-[state=open]:bg-gray-200'
 
 const portalBody = usePortalBody()
-// A modal menu locks the page's body whichever document it opens in, and a frame on that page goes
-// dead with it, the menu's own items included.
-const modal = computed(() => !portalBody.value || portalBody.value.ownerDocument === document)
+const modal = usePortalModal(portalBody)
 
 function startsGroup(index: number, items: SaMenuItem[]): boolean {
   if (index === 0) {

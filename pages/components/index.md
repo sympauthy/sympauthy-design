@@ -35,6 +35,8 @@ Components are grouped by where they are drawn. **Common** components ship in `@
 - [TableEnd](./table-end) — the end of a phone's list, which grows as it is scrolled.
 - [TableFilters](./table-filters) — what narrows a table.
 - [TableSort](./table-sort) — what orders a table.
+- [TableTime](./table-time) — the time a record happened, over the day it happened on.
+- [TableTimeRange](./table-time-range) — the time range a table of timestamped records is read within.
 - [Tabs](./tabs) — the views one thing is read through.
 - [Tag](./tag) — a short status, colored by what it means.
 - [TagsInput](./tags-input) — several values entered one at a time.

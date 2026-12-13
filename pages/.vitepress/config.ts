@@ -147,6 +147,8 @@ export default defineConfig({
           { text: 'TableEnd', link: '/components/table-end' },
           { text: 'TableFilters', link: '/components/table-filters' },
           { text: 'TableSort', link: '/components/table-sort' },
+          { text: 'TableTime', link: '/components/table-time' },
+          { text: 'TableTimeRange', link: '/components/table-time-range' },
           { text: 'Tabs', link: '/components/tabs' },
           { text: 'Tag', link: '/components/tag' },
           { text: 'TagsInput', link: '/components/tags-input' },
