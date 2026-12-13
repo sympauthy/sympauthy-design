@@ -18,9 +18,13 @@ const props = defineProps<{
   day: string
 }>()
 
-const datetime = computed(() =>
-  typeof props.moment === 'string' ? props.moment : props.moment.toISOString()
-)
+// A moment that is no date is left unmarked rather than failing the row: the words still read.
+const datetime = computed(() => {
+  if (typeof props.moment === 'string') {
+    return props.moment
+  }
+  return Number.isNaN(props.moment.getTime()) ? undefined : props.moment.toISOString()
+})
 </script>
 
 <template>

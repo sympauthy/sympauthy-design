@@ -23,6 +23,7 @@ const writeTime = (moment) => `${pad(moment.getHours())}:${pad(moment.getMinutes
 const writeDay = (moment) => `${pad(moment.getDate())}/${pad(moment.getMonth() + 1)}/${moment.getFullYear()}`
 const NAMES = ['Sign-in refused', 'Signed in', 'Password reset', 'Grant revoked', 'Client authentication refused']
 // What a server keeps, each further back than the one before, written as the page loads.
+// The demo is drawn in the reader's browser alone: a page built ahead would show the build's clock.
 const loaded = Date.now()
 const events = Array.from({ length: 380 }, (_, i) => ({
   id: `event-${i}`,
@@ -57,6 +58,7 @@ const week = newList('last7Days')
 ## Demo
 
 <div class="demo vp-raw">
+  <ClientOnly>
   <div class="mb-4 max-w-60">
     <SaField label="Time kept" for="demo-kept">
       <SaSelect id="demo-kept" v-model="keptChoice">
@@ -143,15 +145,16 @@ const week = newList('last7Days')
       </template>
     </SaTable>
   </DemoModes>
+  </ClientOnly>
 </div>
 
 ## Usage
 
 - **A list of timestamped records read a stretch of time at a time**, as a server's security events, which a screen never reads all of at once.
-- **`useSaTimeRange`**: what plugs a list into its range. Whoever holds the records holds one, says how long a record is kept, and calls `start` each time it reads its list from the first record: as it first loads, on Refresh, when a filter or the order changes, and on `onChange`. Turning its pages, or a phone's list growing as it is scrolled, keeps the moment the read they belong to started from, so that its pages do not shift under it.
+- **`useSaTimeRange`**: what plugs a list into its range. Whoever holds the records holds one, says how long a record is kept, and calls `start` each time it reads its list from the first record: as it first loads, on Refresh, when a filter or the order changes, and on `onChange`. Turning its pages, or a phone's list growing as it is scrolled, keeps the moment the read they belong to started from, so that its pages do not shift under it. Call it in a component's `setup`, or in an effect scope the screen stops, since it watches the time kept.
 - **`SaTableTimeRange`** in the table's `#toolbar`: right after the search field, before what adds a filter.
 - **`kept`**: how long the deployment keeps a record, which the screen reads from its configuration. A list whose records are never deleted gives none.
-- **`initial`**: the range a list starts on, such as one a link asked for or a list returned to, read back from `key`. A list otherwise starts on "Last 24 hours".
+- **`initial`**: the range a list starts on, such as one a link asked for or a list returned to, read back from `key`. A list otherwise starts on "Last 24 hours". A range the time kept rules out while it has not arrived is checked once it does.
 - **The count a screen writes** under its filters and in its footer counts within the range, as "3 of 1,284 events match".
 - **Not for** a range a person types: two [TableFilters](/components/table-filters) over one date field still ask for one, and the two narrow the list within the range.
 - **Not for** the actions of a page: the menu chooses rather than acts, which is what a [Menu](/components/menu) does.
@@ -160,8 +163,8 @@ const week = newList('last7Days')
 
 - **Button**: a secondary [Button](/components/button): a calendar, the checked range's name, then a chevron.
 - **Below `sm:`**: the button shares the toolbar's second line with the other controls, in equal parts, as the [Table](/components/table)'s toolbar lays them out. It says the range's length alone, without its chevron.
-- **Menu**: `.sa-menu`, 256px wide and at most the screen's width less `space-4` on each side, 4px under the button and aligned on its start, `space-1` inside above and below.
-- **Range**: `.sa-menu-item` in `ink-900`: its name on the left, its hint on the right in 12px `ink-500` with tabular figures, then a 16px check in `primary` on the checked range, its place kept on the others.
+- **Menu**: `.sa-menu`, at least 256px wide and at most the screen's width less `space-4` on each side, 4px under the button and aligned on its start, `space-1` inside above and below.
+- **Range**: `.sa-menu-item` in `ink-900`: its name on the left, its hint on the right in 12px `ink-500` with tabular figures and never wrapped, then a 16px check in `primary` on the checked range, its place kept on the others.
 - **Checked range**: `primary-subtle`, its name at weight 500.
 
 ## Behavior
@@ -171,7 +174,8 @@ const week = newList('last7Days')
 - **A range moves with the clock**: it runs back a fixed length from the moment `start` is called, an hour, 24 hours, 7 × 24 hours, 30 × 24 hours, or the time kept. "Last hour" is the hour before the list was read, not the hour before it was chosen, and Refresh shows the newest records without the range being chosen again.
 - **The hints**: worked out each time the menu opens, naming the moments a read made then would start from. A hint naming a day names the day the range's start falls on.
 - **A range as long as the time kept or longer** is not offered, since it would read the same records as "All kept": a record kept 30 days offers "Last hour", "Last 24 hours", "Last 7 days" and "All kept (30 days)".
-- **A range not offered is never checked.** A list starting on one starts on the longest range offered. A checked range that stops being offered, since the screen hands in a new time kept, gives way to the longest range offered and calls `onChange`, so that the list is always read within the range the button names.
+- **A range not offered is never checked.** The longest range offered stands in for it, whether a list starts on it or it stops being offered since the screen hands in a new time kept. The range asked for is kept, and checked again once a new time kept offers it.
+- **A new time kept**: where it changes the range checked, or how far back "All kept" runs, `onChange` is called, so that the list is always read within the range the button names.
 - **No time kept**: no "All kept", and the list is read no further back than "Last 30 days".
 - **Filters**: a range is always set, so it never appears in the [TableFilters](/components/table-filters) band, and "Clear filters" leaves it as it is.
 - **Keyboard**: the arrow keys move through the ranges, Enter or Space checks one, Escape closes the menu.
@@ -210,7 +214,7 @@ The consumer provides how long a record is kept, how a moment is written, and wh
 | Option     | Type                        | Description                                                                      |
 | ---------- | --------------------------- | -------------------------------------------------------------------------------- |
 | `kept`     | `() => number \| undefined` | Required. How long a record is kept, in seconds, or nothing where it never goes. |
-| `onChange` | `() => void`                | A range was chosen or gave way: read the list again.                             |
+| `onChange` | `() => void`                | A range was chosen, or the time kept moved the range: read the list again.       |
 | `initial`  | `SaTimeRangeKey`            | The range it starts on. `'last24Hours'` where none is given.                     |
 
 | Member     | Type                  | Description                                                          |
@@ -220,6 +224,7 @@ The consumer provides how long a record is kept, how a moment is written, and wh
 | `kept`     | `number \| undefined` | How long a record is kept, in seconds.                               |
 | `choose`   | `(key) => void`       | Checks a range and calls `onChange`.                                 |
 | `lengthOf` | `(key) => number`     | How far back a range runs, in seconds.                               |
+| `startOf`  | `(key, at) => Date`   | The moment a range starts from, for a read made at `at`.             |
 | `start`    | `() => Date`          | The moment the checked range starts from, now: call it on each read. |
 
 `SaTimeRangeKey` is `'lastHour'`, `'last24Hours'`, `'last7Days'`, `'last30Days'` or `'allKept'`.

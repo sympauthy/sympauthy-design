@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CalendarIcon, CheckIcon, ChevronDownIcon } from '@heroicons/vue/20/solid'
 import {
@@ -11,8 +11,8 @@ import {
   DropdownMenuTrigger
 } from 'reka-ui'
 import SaButton from './SaButton.vue'
-import { usePortalBody } from './portalBody'
-import type { SaTimeRange, SaTimeRangeKey } from './useSaTimeRange'
+import { usePortalBody, usePortalModal } from './portalBody'
+import { SA_DAY, SA_HOUR, type SaTimeRange, type SaTimeRangeKey } from './useSaTimeRange'
 
 /** How a moment is written: as a time of day, a day and a time, or a day. */
 export type SaMomentStyle = 'time' | 'dateTime' | 'date'
@@ -36,11 +36,11 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const portalBody = usePortalBody()
-// A modal menu locks the page's body whichever document it opens in, and a frame on that page goes
-// dead with it, the menu's own items included.
-const modal = computed(() => !portalBody.value || portalBody.value.ownerDocument === document)
+const modal = usePortalModal(portalBody)
+// The primitive names the menu after its button, "Time: Last 24 hours", unless told otherwise.
+const menuLabel = useId()
 
-const SECONDS_IN = { days: 24 * 60 * 60, hours: 60 * 60, minutes: 60 } as const
+const SECONDS_IN = { days: SA_DAY, hours: SA_HOUR, minutes: 60 } as const
 
 // The largest unit the time kept is a whole number of, so that 36 hours is not 1.5 days.
 function duration(seconds: number): string {
@@ -63,19 +63,17 @@ function nameOf(key: SaTimeRangeKey): string {
 const name = computed(() => nameOf(props.timeRange.key))
 const accessibleName = computed(() => t('sa.timeRange.current', { range: name.value }))
 
-const open = ref(false)
-const openedAt = ref(Date.now())
+const openedAt = ref(new Date())
 
-function onOpen(value: boolean) {
-  if (value) {
-    openedAt.value = Date.now()
+function onOpen(open: boolean) {
+  if (open) {
+    openedAt.value = new Date()
   }
-  open.value = value
 }
 
 function hintOf(key: SaTimeRangeKey): string {
-  const now = new Date(openedAt.value)
-  const start = new Date(openedAt.value - props.timeRange.lengthOf(key) * 1000)
+  const now = openedAt.value
+  const start = props.timeRange.startOf(key, now)
   if (key === 'lastHour') {
     return t('sa.timeRange.backTo', {
       now: props.format(now, 'time'),
@@ -93,7 +91,7 @@ const items = computed(() =>
 </script>
 
 <template>
-  <DropdownMenuRoot :open="open" :modal="modal" @update:open="onOpen">
+  <DropdownMenuRoot :modal="modal" @update:open="onOpen">
     <DropdownMenuTrigger as-child>
       <SaButton
         variant="secondary"
@@ -109,13 +107,14 @@ const items = computed(() =>
         </span>
       </SaButton>
     </DropdownMenuTrigger>
+    <span :id="menuLabel" class="sr-only">{{ t('sa.timeRange.label') }}</span>
     <DropdownMenuPortal :to="portalBody">
       <DropdownMenuContent
         align="start"
         :side-offset="4"
         :collision-padding="16"
-        :aria-label="t('sa.timeRange.label')"
-        class="sa-menu sa-overlay-animated w-64 max-w-[calc(100vw-2rem)] py-1"
+        :aria-labelledby="menuLabel"
+        class="sa-menu sa-overlay-animated max-w-[calc(100vw-2rem)] min-w-64 py-1"
       >
         <DropdownMenuRadioGroup :model-value="timeRange.key">
           <!-- The highlight wins over the fill of the checked range, whose check and weight still
@@ -129,7 +128,9 @@ const items = computed(() =>
           >
             <template #default="{ checked }">
               <span class="min-w-0 flex-1">{{ item.name }}</span>
-              <span class="text-xs font-normal text-gray-500 tabular-nums">{{ item.hint }}</span>
+              <span class="text-xs font-normal whitespace-nowrap text-gray-500 tabular-nums">{{
+                item.hint
+              }}</span>
               <CheckIcon
                 class="size-4 shrink-0 text-primary"
                 :class="{ invisible: !checked }"
