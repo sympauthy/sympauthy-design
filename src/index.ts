@@ -69,6 +69,12 @@ export { default as SaTableFilters } from './components/SaTableFilters.vue'
 export { default as SaTableHeader } from './components/SaTableHeader.vue'
 export { default as SaTableRecord } from './components/SaTableRecord.vue'
 export { default as SaTableSort } from './components/SaTableSort.vue'
+export { default as SaTableTime } from './components/SaTableTime.vue'
+export {
+  default as SaTableTimeRange,
+  type SaMomentFormat,
+  type SaMomentStyle
+} from './components/SaTableTimeRange.vue'
 export { default as SaTabs, type Tab } from './components/SaTabs.vue'
 export { default as SaTag, type SaTagVariant } from './components/SaTag.vue'
 export { default as SaTagsInput } from './components/SaTagsInput.vue'
@@ -84,6 +90,12 @@ export {
   type SaSortKey,
   type SaSortOptions
 } from './components/useSaSort'
+export {
+  useSaTimeRange,
+  type SaTimeRange,
+  type SaTimeRangeKey,
+  type SaTimeRangeOptions
+} from './components/useSaTimeRange'
 export {
   useSaFilters,
   type SaFilterStart,

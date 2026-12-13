@@ -108,9 +108,10 @@ const many = Array.from({ length: 40 }, (_, i) => ({ id: `client-${i + 1}`, name
 - **A list of records with the same fields**, read across.
 - **`SaTableHeader` and `SaTableCell`**: every column and every cell. A screen writes no padding, text size or color of its own.
 - **No `#header`**: a list a title above it already names, such as the redirect URIs of a client under _Redirect URIs_ on its [record page](/components/record-page), is drawn without its header row. A second column would need a name of its own, so a table of more than one column keeps its header.
-- **`#toolbar`**: what narrows and re-reads the list, in one row that wraps. The search field takes what is left.
+- **`#toolbar`**: what narrows and re-reads the list, in one row that wraps. The search field takes what is left. A list of timestamped records holds its [TableTimeRange](/components/table-time-range) right after it.
 - **`#filters`**: the band under the toolbar, for a [TableFilters](/components/table-filters). A table with no filters leaves it out, and nothing else changes.
 - **`SaTableRecord`**: the name of a record, linking to it, in the `primary` cell. Its `detail` is an identifier, from `sm:`. Under a `truncate` cell it takes `truncate` too, and its name is cut with an ellipsis rather than wrapped.
+- **The time a record happened**, on a list read by it: a [TableTime](/components/table-time), under a `fit` column.
 - **Another record named in a cell**, as the client a session signed in at: a [RecordLink](/components/record-link). Under a `truncate` column it takes `truncate` too.
 - **`sorting`** and **`field`**: a column that orders the list, as [TableSort](/components/table-sort) shows.
 - **`filtered`**: marks a column a filter narrows, as [TableFilters](/components/table-filters) shows.
@@ -232,6 +233,8 @@ The consumer provides the controls of the toolbar, the header cells, the rows an
 - [RecordLink](/components/record-link): what draws a record's name, and another record named in a cell.
 - [TableFilters](/components/table-filters): what narrows it.
 - [TableSort](/components/table-sort): what orders it.
+- [TableTimeRange](/components/table-time-range): the time range it is read within.
+- [TableTime](/components/table-time): the time of a record, in a cell.
 - [Field](/components/field): the search field of its toolbar.
 - [Menu](/components/menu): what a row's actions usually are.
 - [Pagination](/components/pagination): what sits in its footer, from `sm:`.

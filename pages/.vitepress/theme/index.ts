@@ -59,6 +59,8 @@ import {
   SaTableHeader,
   SaTableRecord,
   SaTableSort,
+  SaTableTime,
+  SaTableTimeRange,
   SaTabs,
   SaTag,
   SaTagsInput,
@@ -130,6 +132,8 @@ export default {
     app.component('SaTableHeader', SaTableHeader)
     app.component('SaTableRecord', SaTableRecord)
     app.component('SaTableSort', SaTableSort)
+    app.component('SaTableTime', SaTableTime)
+    app.component('SaTableTimeRange', SaTableTimeRange)
     app.component('SaTabs', SaTabs)
     app.component('SaTag', SaTag)
     app.component('SaTagsInput', SaTagsInput)
