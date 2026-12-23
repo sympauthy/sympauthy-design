@@ -3,7 +3,15 @@
   "extends": [
     "config:recommended"
   ],
+  "platformAutomerge": false,
+  "automergeStrategy": "squash",
+  "minimumReleaseAge": "3 days",
   "packageRules": [
+    {
+      "description": "Merge non-major updates once the CI workflow passes; major updates wait for a review.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest", "lockFileMaintenance"],
+      "automerge": true
+    },
     {
       "description": "vue-tsc runs on TypeScript's JavaScript API, which TypeScript 7 no longer ships; lift once vue-tsc supports 7.",
       "matchPackageNames": ["typescript"],
