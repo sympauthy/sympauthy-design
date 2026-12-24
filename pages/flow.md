@@ -16,7 +16,7 @@ Every page is an [AuthCard](/components/auth-card): the brand header, one card, 
 - **Identity providers come first, then a divider, then the password form.** Each provider is an outline button carrying the provider's name ("Continue with Google"); the divider reads "or". One card keeps a single h1, and reads top to bottom on a phone.
 - **A field** is the [Field](/components/field) both apps share. Its error line sits under it, and the field takes `aria-invalid`.
 - **A code** (claims validation, TOTP) is a [CodeInput](/components/code-input). Pasting a whole code fills every box.
-- **A consent or request summary** is a [ConfirmRequest](/components/confirm-request), above the warning sentence.
+- **A request summary** is a [ConfirmRequest](/components/confirm-request), above the warning sentence.
 - **A failure** is a `danger` [Alert](/components/alert) at the top of the card body; the form stays below it.
 - **Waiting on the server** is a [LoadingState](/components/loading-state) saying "Waiting for a response from the server.", and a value still arriving is a [Skeleton](/components/skeleton).
 
