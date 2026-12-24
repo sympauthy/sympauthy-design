@@ -620,7 +620,7 @@
         color: var(--p-ink-500);
         text-align: center;
       }
-      .pv-consent {
+      .pv-request {
         display: flex;
         gap: 8px;
         padding: 10px 12px;
@@ -1355,7 +1355,7 @@
             applyVars(pd, pal.dark)
             pd.innerHTML = `<div class="pv-flow"><div class="pv-brand">${logoHtml(36)}<span>${flowName}</span></div>
         <div class="pv-card"><h3>Verify this request</h3>
-          <div class="pv-consent"><span><strong>Billing dashboard</strong> has requested to set up two-factor authentication on your account.</span></div>
+          <div class="pv-request"><span><strong>Billing dashboard</strong> has requested to set up two-factor authentication on your account.</span></div>
           <div class="pv-small" style="text-align: left; color: var(--p-ink-700)">To protect your account, do not continue unless you initiated this request.</div>
           <div class="pv-btn fill">Yes, continue</div><div class="pv-btn line">No, cancel</div>
         </div><div class="pv-small">Powered by <span class="pv-link">SympAuthy</span>.</div></div>`
