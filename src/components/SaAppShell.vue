@@ -22,7 +22,7 @@ const openMenu = computed(() => t('sa.appShell.openMenu'))
 </script>
 
 <template>
-  <div class="flex h-screen">
+  <div class="flex h-dvh">
     <div
       v-if="sidebarOpen"
       class="fixed inset-0 z-40 bg-nav/50 lg:hidden"

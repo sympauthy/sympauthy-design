@@ -69,9 +69,11 @@ const showsTable = computed(() => !props.loading && !props.error && !props.empty
 
     <slot name="filters" />
 
+    <!-- Positioned, since SaTableEnd hides its row whole and nothing inside the row can hold it. -->
     <div
       ref="viewport"
-      :class="fill ? 'overflow-x-auto sm:min-h-0 sm:flex-1 sm:overflow-y-auto' : 'overflow-x-auto'"
+      class="relative overflow-x-auto"
+      :class="{ 'sm:min-h-0 sm:flex-1 sm:overflow-y-auto': fill }"
     >
       <SaLoadingState v-if="loading" class="p-4" :centered="fill" />
 

@@ -79,6 +79,12 @@ apply it.** Tailwind applies only utilities, and a class cannot reach a pseudo-e
 `sa-field-label` is declared with `@utility`. A template still writes it as a class, and a text
 utility beside it still wins.
 
+**A component placing anything absolutely, an `sr-only` text included, positions an element of its
+own around it.** A scroll container above it that is not positioned neither clips nor scrolls it,
+and below the fold it stretches the nearest positioned ancestor, the window included. Write
+`relative` inside the component, and `sa-positioned` on a root a caller styles, so that the caller's
+`absolute` or `fixed` still wins.
+
 ## Which words a component holds
 
 **A word a component says the same on every screen is the package's, and no prop carries it.**

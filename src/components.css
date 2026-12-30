@@ -86,6 +86,16 @@
     @apply flex min-h-control w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm outline-none first:rounded-t-md last:rounded-b-md;
   }
 
+  /**
+   * The containing block of what a component places absolutely inside it, as an `sr-only` text: a
+   * scroll container above that is not positioned would neither clip nor scroll it, and it would
+   * stretch whatever is. A class of this layer rather than `relative`, for a root a caller styles:
+   * the caller's `absolute` or `fixed` still wins, where `relative` would come after it.
+   */
+  .sa-positioned {
+    position: relative;
+  }
+
   /** The surface an overlay explains or asks something on. A card's radius, no shadow. */
   .sa-popover {
     @apply rounded-lg border border-gray-200 bg-white;

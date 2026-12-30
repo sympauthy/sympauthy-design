@@ -11,7 +11,7 @@ defineProps<{
 </script>
 
 <template>
-  <span class="font-sans text-gray-300">
+  <span class="sa-positioned font-sans text-gray-300">
     <span aria-hidden="true">&mdash;</span>
     <span v-if="label" class="sr-only">{{ label }}</span>
   </span>

@@ -23,7 +23,7 @@ const modes = [{ mode: 'phone', label: 'Phone and tablet' }, { mode: 'desktop' }
       </div>
     </SaTooltipProvider></ClientOnly>
     </template>
-    <div class="h-screen w-sidebar">
+    <div class="h-dvh w-sidebar">
       <SaSidebar :sections="framedSections" :home-link="{ href: '#users' }">
         <template #head><SaBrandLogo dark size="md" /><span class="truncate text-lg tracking-tight"><span class="font-medium">Symp</span><span class="font-extrabold">Authy</span></span><span class="text-xs font-medium tracking-wider text-nav-muted uppercase">Admin</span></template>
         <template #foot><SaSidebarAccount name="Ada Lovelace" /></template>

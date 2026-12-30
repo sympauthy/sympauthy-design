@@ -55,7 +55,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <span class="inline-flex shrink-0">
+  <span class="sa-positioned inline-flex shrink-0">
     <!-- The box stays small beside a value, and the pseudo-element around it is what a finger hits:
          `control-height` square, without opening up the line the value sits on. -->
     <button

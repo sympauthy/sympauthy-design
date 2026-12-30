@@ -149,7 +149,7 @@ const stateSlot = computed(() => {
     :class="[computedClasses, sizeClasses]"
     :disabled="computedDisabled"
     :title="props.label"
-    class="sa-control sa-button-focus flex items-center justify-center gap-1.5 transition-colors"
+    class="sa-positioned sa-control sa-button-focus flex items-center justify-center gap-1.5 transition-colors"
     :data-sa-mark="props.iconOnly || props.collapseLabel || props.collapsedIcon || undefined"
   >
     <SaSpinner v-if="loading || submitting" size="sm" />
