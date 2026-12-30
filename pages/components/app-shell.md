@@ -58,7 +58,7 @@ const frames = reactive([
 - **Opening the drawer**: the control in the bar. Below `sm:` a screen with ancestors has none, and the way to the drawer is back up to a screen without.
 - **Closing the drawer**: the sidebar's own control, the scrim, or Escape while focus is inside. An app closes it when it navigates, since the package knows no router.
 - **Closed**: the drawer is out of reach of the keyboard.
-- **Scrolling**: the bar and the page scroll in one box, so that both centre on the same line.
+- **Scrolling**: the bar and the page scroll in one box, so that both centre on the same line. The window never scrolls: the box holds what the page places absolutely, a live region hidden below the fold among them.
 - **Motion**: the drawer slides over 300ms, and not under `prefers-reduced-motion`.
 
 ## Accessibility
