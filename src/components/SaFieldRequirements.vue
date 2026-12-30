@@ -48,7 +48,7 @@ onBeforeUnmount(() => {
     <li
       v-for="requirement in requirements"
       :key="requirement.label"
-      class="flex gap-1.5"
+      class="relative flex gap-1.5"
       :class="requirement.met ? 'text-gray-700' : 'text-gray-500'"
     >
       <!-- The mark sets a met rule apart by its shape, and not by its color alone. -->

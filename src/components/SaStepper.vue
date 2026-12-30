@@ -117,14 +117,14 @@ const dotClasses: Record<State, string> = {
               <span aria-hidden="true">{{ step.label }}</span>
               <span class="sr-only">{{ t('sa.stepper.goBack', { step: step.label }) }}</span>
             </button>
-            <span v-else-if="state === 'done'" class="font-medium text-gray-900">
+            <span v-else-if="state === 'done'" class="relative font-medium text-gray-900">
               <span aria-hidden="true">{{ step.label }}</span>
               <span class="sr-only">{{ t('sa.stepper.done', { step: step.label }) }}</span>
             </span>
             <span v-else-if="state === 'current'" class="font-semibold text-gray-900">
               {{ step.label }}
             </span>
-            <span v-else class="font-medium text-gray-500">
+            <span v-else class="relative font-medium text-gray-500">
               <span aria-hidden="true">{{ step.label }}</span>
               <span class="sr-only">{{ t('sa.stepper.notStarted', { step: step.label }) }}</span>
             </span>

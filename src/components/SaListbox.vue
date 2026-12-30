@@ -206,7 +206,7 @@ defineExpose({ focus })
             class="sa-menu-item text-gray-700 data-[highlighted]:bg-gray-100"
           >
             <!-- The label and the secondary text are cut short together; the meta never is. -->
-            <span class="flex min-w-0 flex-1 items-center gap-1">
+            <span class="relative flex min-w-0 flex-1 items-center gap-1">
               <span class="truncate"
                 >{{ option.label
                 }}<span v-if="option.secondary" class="text-gray-500">{{

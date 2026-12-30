@@ -46,11 +46,11 @@ const direction = computed(() =>
 const marked = computed(() => !!direction.value || props.filtered)
 
 const classes = computed(() => [
-  'sa-field-label px-4 py-2.5 text-left',
+  'sa-field-label relative px-4 py-2.5 text-left',
   props.filtered ? 'text-primary' : direction.value ? 'text-gray-700' : '',
   // Tall enough that the button's target stays inside the header, since the box around it clips. The
   // cell is the button's target, and it is what shows the button under the pointer.
-  sortable.value ? 'relative h-control has-[button:hover]:bg-gray-100' : '',
+  sortable.value ? 'h-control has-[button:hover]:bg-gray-100' : '',
   props.fit ? 'w-0 whitespace-nowrap' : '',
   props.hiddenBelow === 'sm' ? 'hidden sm:table-cell' : '',
   props.hiddenBelow === 'lg' ? 'hidden lg:table-cell' : ''

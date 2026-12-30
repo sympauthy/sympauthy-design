@@ -107,7 +107,9 @@ const items = computed(() =>
         </span>
       </SaButton>
     </DropdownMenuTrigger>
-    <span :id="menuLabel" class="sr-only">{{ t('sa.timeRange.label') }}</span>
+    <!-- Hidden rather than `sr-only`: a name is read from a hidden element all the same, and nothing of
+         the component's own could hold an absolutely placed one. -->
+    <span :id="menuLabel" hidden>{{ t('sa.timeRange.label') }}</span>
     <DropdownMenuPortal :to="portalBody">
       <DropdownMenuContent
         align="start"

@@ -22,7 +22,7 @@ const openMenu = computed(() => t('sa.appShell.openMenu'))
 </script>
 
 <template>
-  <div class="flex h-screen">
+  <div class="flex h-dvh">
     <div
       v-if="sidebarOpen"
       class="fixed inset-0 z-40 bg-nav/50 lg:hidden"
@@ -42,8 +42,11 @@ const openMenu = computed(() => t('sa.appShell.openMenu'))
     <div class="flex min-h-0 min-w-0 flex-1 flex-col">
       <!-- The bar and the page under it scroll in one box, and both centre their column in it. A
            vertical scrollbar narrows the box it belongs to and not its neighbour, so two boxes capped
-           at the same width would centre half a scrollbar apart. The bar is pinned to the top of it. -->
-      <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+           at the same width would centre half a scrollbar apart. The bar is pinned to the top of it.
+           `relative` makes the box the containing block of what the page places absolutely with no
+           positioned ancestor, as an `sr-only` live region: placed under the page's end, it would
+           otherwise stretch the document and scroll the window too. -->
+      <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div class="sticky top-0 z-20 flex bg-white max-lg:min-h-14">
           <!-- The icon lines up with the page, and the bar's padding is pulled in under the target:
                `relative` keeps the target on top of the bar's ground. -->
